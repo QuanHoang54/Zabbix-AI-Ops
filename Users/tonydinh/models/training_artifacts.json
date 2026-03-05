@@ -1,0 +1,44 @@
+{
+  "threshold_p95": 0.5362021803339633,
+  "threshold_p99": 3.242545047803636,
+  "threshold_mean_3std": 1.95883553334455,
+  "selected_threshold": 0.5362021803339633,
+  "train_error_mean": 0.19129849278401034,
+  "train_error_std": 0.5891790135201799,
+  "hyperparameters": {
+    "latent_dim": 32,
+    "encoder_units": [
+      64,
+      32
+    ],
+    "decoder_units": [
+      32,
+      64
+    ],
+    "dropout_rate": 0.2,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "window_size": 10,
+    "n_features": 11
+  },
+  "training": {
+    "epochs_run": 100,
+    "best_epoch": 99,
+    "best_val_loss": 0.06037453065315882,
+    "best_train_loss": 0.23463955745100976,
+    "training_time_seconds": 82.6454119682312
+  },
+  "feature_cols": [
+    "cpu_user_pct",
+    "cpu_system_pct",
+    "cpu_iowait_pct",
+    "cpu_idle_pct",
+    "mem_used_pct",
+    "swap_used_pct",
+    "disk_used_pct",
+    "disk_read_rate",
+    "disk_write_rate",
+    "net_in_bytes",
+    "net_out_bytes"
+  ]
+}
