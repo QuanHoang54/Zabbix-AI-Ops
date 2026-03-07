@@ -35,8 +35,9 @@ ZabbixOpsML/
 │   │   ├── lstm_autoencoder_final.pt                 # Final model weights
 │   │   └── training_artifacts.json                   # Thresholds, hyperparams, training stats
 │   └── src/
-│       ├── ZabbixAIOps.ipynb                         # Main implementation notebook (primary)
-│       ├── train.ipynb                               # Separate training notebook
+│       ├── ZabbixAIOps.ipynb                         # Main implementation notebook (data gen, viz, preprocessing)
+│       ├── train_lstm_model.ipynb                    # LSTM training notebook (Phase 1: synthetic data, Phase 2: real data fine-tuning)
+│       ├── train.ipynb                               # Legacy training notebook (empty)
 │       └── zabbix_preprocessing_pipeline.pkl         # Saved fitted StandardScaler pipeline
 ```
 
@@ -250,6 +251,12 @@ Output (batch, 10, 11)
 - [x] Training loop with early stopping, LR scheduling, gradient clipping
 - [x] Model checkpointing and training artifact saving
 - [x] Anomaly threshold calculation (P95/P99/mean+3σ)
+- [x] Dedicated training notebook (`train_lstm_model.ipynb`) — self-contained Phase 1 training pipeline
+  - Generates synthetic data (139 days, ~200K rows, 9 activity types)
+  - Preprocessing: StandardScaler → sliding windows (10×11) → temporal split (70/15/15)
+  - Full training loop with visualization, threshold calculation, per-phase evaluation
+  - Phase 2 fine-tuning template ready for real production data
+  - Validated end-to-end execution: data gen → preprocess → train → evaluate → save
 
 ---
 
@@ -294,6 +301,15 @@ Output (batch, 10, 11)
 
 ## 9. Instructions for AI Continuation
 
+### To Train from Scratch (Phase 1)
+Use `Users/tonydinh/src/train_lstm_model.ipynb` — run all cells sequentially. The notebook:
+1. Generates 139 days of synthetic normal-behavior data (~200K rows, 9 activity types)
+2. Preprocesses with StandardScaler → sliding windows (10 timesteps × 11 features)
+3. Trains LSTM Autoencoder with early stopping, LR scheduling, gradient clipping
+4. Calculates anomaly thresholds (P95/P99/Mean+3σ)
+5. Evaluates per-phase reconstruction errors
+6. Saves model checkpoints and training artifacts
+
 ### To Resume Training or Retrain
 ```python
 # Load existing pipeline
@@ -325,10 +341,12 @@ model.eval()
 4. Chain: LSTM flags anomaly → if anomaly, XGBoost classifies attack type.
 
 ### To Fine-Tune with Real Production Data
-1. Collect 1–2 weeks of real Zabbix data post-deployment.
-2. Use `pipeline.transform_inference()` to preprocess.
-3. Retrain with lower LR (1e-4), fewer epochs (10–20), using real data only.
-4. Recalculate thresholds on new validation set.
+Use the Phase 2 template in `train_lstm_model.ipynb` (Section 12):
+1. Load Phase 1 pre-trained model
+2. Collect 1–2 weeks of real Zabbix data post-deployment.
+3. Use `pipeline.transform_inference()` to preprocess.
+4. Retrain with lower LR (1e-4), fewer epochs (10–20), using real data only.
+5. Recalculate thresholds on new validation set.
 
 ---
 
