@@ -1,0 +1,86 @@
+"""
+Alert formatting and Zabbix sender integration with cooldown.
+"""
+
+import json
+from datetime import datetime
+from typing import Dict
+
+from src.middleware.config import SEVERITY_MAP, COOLDOWN_SECONDS, TRAPPER_KEYS
+
+# Import the existing zabbix_sender function from project utils
+import sys
+import os
+_SRC_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'Users', 'tonydinh', 'src')
+sys.path.insert(0, os.path.abspath(_SRC_DIR))
+from utils.zabbix_api import send_to_zabbix_batch
+
+
+# ── Cooldown state ──────────────────────────────────────────────────
+_last_alert: Dict[str, datetime] = {}
+
+
+def reset_cooldown():
+    """Reset all cooldown timers (useful for testing)."""
+    _last_alert.clear()
+
+
+def send_alert(
+    prediction: Dict,
+    source: str,
+    hostname: str,
+    sender_ip: str,
+    sender_port: int,
+    dry_run: bool = True,
+) -> Dict:
+    """
+    Format and send an anomaly alert to Zabbix via trapper items.
+
+    Respects cooldown per severity level to avoid flooding.
+
+    Parameters
+    ----------
+    prediction : dict with anomaly_score, severity, severity_code
+    source : str identifying data source (e.g. 'zabbix_api', 'sim:cpu_spike')
+    hostname : Zabbix host name
+    sender_ip : Zabbix server IP
+    sender_port : Zabbix trapper port
+    dry_run : If True, log but don't actually send
+
+    Returns
+    -------
+    dict with success, message
+    """
+    sev = prediction['severity']
+    now = datetime.now()
+
+    # Check cooldown
+    if sev in _last_alert:
+        elapsed = (now - _last_alert[sev]).total_seconds()
+        if elapsed < COOLDOWN_SECONDS:
+            return {'success': False, 'message': f'Cooldown active ({sev}, {COOLDOWN_SECONDS - elapsed:.0f}s left)'}
+    _last_alert[sev] = now
+
+    sev_info = SEVERITY_MAP.get(sev, SEVERITY_MAP['Normal'])
+    details = json.dumps({
+        'score': prediction['anomaly_score'],
+        'severity': sev,
+        'action': sev_info['action'],
+        'source': source,
+        'timestamp': now.isoformat(),
+    })
+
+    send_data = [
+        (TRAPPER_KEYS['anomaly_score'], str(round(prediction['anomaly_score'], 6))),
+        (TRAPPER_KEYS['severity'], sev),
+        (TRAPPER_KEYS['severity_code'], str(prediction['severity_code'])),
+        (TRAPPER_KEYS['details'], details),
+    ]
+
+    return send_to_zabbix_batch(
+        hostname=hostname,
+        send_data=send_data,
+        server_ip=sender_ip,
+        port=sender_port,
+        dry_run=dry_run,
+    )

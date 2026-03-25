@@ -5,7 +5,9 @@ import sys
 import os
 
 # Add to path
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'Users', 'tonydinh', 'src'))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, PROJECT_ROOT)
+sys.path.insert(0, os.path.join(PROJECT_ROOT, 'Users', 'tonydinh', 'src'))
 
 print("=" * 70)
 print("Testing Utils Package Imports")
