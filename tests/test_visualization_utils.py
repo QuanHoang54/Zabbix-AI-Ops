@@ -32,7 +32,8 @@ except ImportError as e:
 
 print("\n2. Loading visualization_utils.py...")
 try:
-    with open(r'd:\ZabbixAIOps\ZabbixOpsML\Users\tonydinh\src\utils\visualization_utils.py', 'r', encoding='utf-8') as f:
+    vis_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Users', 'tonydinh', 'src', 'utils', 'visualization_utils.py')
+    with open(vis_path, 'r', encoding='utf-8') as f:
         code = f.read()
     exec(code)
     print("   ✓ File executed successfully!")

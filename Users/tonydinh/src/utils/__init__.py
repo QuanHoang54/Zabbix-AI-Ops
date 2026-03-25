@@ -77,6 +77,16 @@ from .synthetic_dataset_seed import (
     validate_synthetic_vs_real
 )
 
+# ══════════════════════════════════════════════════════════════════════════════
+# ZABBIX API & TRAPPER INTEGRATION
+# ══════════════════════════════════════════════════════════════════════════════
+
+from .zabbix_api import (
+    ZabbixAPIClient,
+    ZABBIX_MONITOR_ITEM_KEYS,
+    send_to_zabbix_batch,
+)
+
 __all__ = [
     # Visualization
     'plot_feature_distributions',
@@ -105,6 +115,10 @@ __all__ = [
     'SWAP_TOTAL',
     'DISK_TOTAL_USED_BASE',
     'DISK_TOTAL',
+    # Zabbix API & Trapper
+    'ZabbixAPIClient',
+    'ZABBIX_MONITOR_ITEM_KEYS',
+    'send_to_zabbix_batch',
 ]
 
 __version__ = '1.0.0'
