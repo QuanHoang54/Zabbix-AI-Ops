@@ -1,406 +1,290 @@
-<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36 Edg/145.0.0.0" version="29.6.0">
-  <diagram id="zabbix-aiops-flow" name="Production Flow">
-    <mxGraphModel dx="5158" dy="2457" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=20;" value="&lt;b&gt;ZabbixAIOps — Architecture Flow&lt;/b&gt;" vertex="1">
-          <mxGeometry height="40" width="350" x="215" y="-60" as="geometry" />
-        </mxCell>
-        <mxCell id="zabbix-group" parent="1" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=1;arcSize=10;fontSize=13;" value="Zabbix Monitoring System (Ubuntu Server)" vertex="1">
-          <mxGeometry height="1030" width="360" x="-300" y="10" as="geometry" />
-        </mxCell>
-        <mxCell id="zabbix-agents" parent="zabbix-group" style="shape=mxgraph.cisco.servers.standard_server;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;rounded=1;arcSize=10;" value="&lt;b&gt;Zabbix Agents&lt;/b&gt;&lt;br&gt;(Monitored Hosts)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• CPU (user, system, iowait, idle)&lt;br&gt;• Memory (available, total)&lt;br&gt;• Swap (free, total)&lt;br&gt;• Disk (used%, read/write rate)&lt;br&gt;• Network (in/out bytes/s)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="160" width="240" x="50" y="50" as="geometry" />
-        </mxCell>
-        <mxCell id="zabbix-server" parent="zabbix-group" style="shape=hexagon;perimeter=hexagonPerimeter2;size=0.25;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;fontSize=11;" value="&lt;b&gt;Zabbix Server&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Collects metrics every 60s&lt;br&gt;Stores history in DB&lt;br&gt;Manages triggers &amp; actions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="100" width="220" x="60" y="260" as="geometry" />
-        </mxCell>
-        <mxCell id="zabbix-db" parent="zabbix-group" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="&lt;b&gt;Zabbix Database&lt;/b&gt;&lt;br&gt;(PostgreSQL / MySQL)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;history / trends tables&lt;br&gt;60s interval data&lt;/font&gt;" vertex="1">
-          <mxGeometry height="120" width="180" x="80" y="400" as="geometry" />
-        </mxCell>
-        <mxCell id="zabbix-api" parent="zabbix-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=20;fontSize=11;" value="&lt;b&gt;Zabbix API&lt;/b&gt;&lt;br&gt;(REST / JSON-RPC)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;history.get&lt;br&gt;host.get&lt;br&gt;trigger.create&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="70" y="570" as="geometry" />
-        </mxCell>
-        <mxCell id="zabbix-trigger" parent="zabbix-group" style="shape=process;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;size=0.08;fontSize=11;rounded=1;" value="&lt;b&gt;Zabbix Trigger Engine&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Receives AI severity levels&lt;br&gt;Fires alerts based on thresholds&lt;br&gt;Executes media type scripts&lt;/font&gt;" vertex="1">
-          <mxGeometry height="80" width="240" x="50" y="720" as="geometry" />
-        </mxCell>
-        <mxCell id="zabbix-notify" parent="zabbix-group" style="shape=mxgraph.basic.cloud_callout;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Zabbix Alert Noti&lt;br&gt;📊 Zabbix Dashboard&lt;/font&gt;" vertex="1">
-          <mxGeometry height="170" width="240" x="50" y="860" as="geometry" />
-        </mxCell>
-        <mxCell id="z-arrow1" edge="1" parent="zabbix-group" source="zabbix-agents" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" target="zabbix-server">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="z-arrow1-label" connectable="0" parent="z-arrow1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#6c8ebf;" value="metrics (60s)" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="z-arrow2" edge="1" parent="zabbix-group" source="zabbix-server" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;strokeWidth=2;" target="zabbix-db">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="z-arrow2-label" connectable="0" parent="z-arrow2" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#9673a6;" value="store history" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="z-arrow3" edge="1" parent="zabbix-group" source="zabbix-db" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" target="zabbix-api">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="z-arrow3-label" connectable="0" parent="z-arrow3" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d6b656;" value="query data" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="z-arrow5" edge="1" parent="zabbix-group" source="zabbix-trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;" target="zabbix-notify">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="z-arrow5-label" connectable="0" parent="z-arrow5" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#b85450;" value="fire alerts" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="middleware-group" parent="1" style="swimlane;startSize=50;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;arcSize=10;fontSize=13;" value="Middleware Script&#xa;(Python Service / Cron)" vertex="1">
-          <mxGeometry height="970" width="370" x="180" y="20" as="geometry">
-            <mxRectangle height="30" width="350" x="180" y="20" as="alternateBounds" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="mw-fetch" parent="middleware-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;" value="&lt;b&gt;1. System Fetch Data&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Call Zabbix API&lt;br&gt;history.get (last 10 min)&lt;br&gt;→ Returns raw metrics JSON&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="220" x="75" y="70" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-preprocess" parent="middleware-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=15;fontSize=11;" value="&lt;b&gt;2. Preprocess&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;ZabbixPreprocessingPipeline&lt;br&gt;.transform_inference()&lt;br&gt;&lt;br&gt;• Column mapping&lt;br&gt;• Derive features (mem_used_pct…)&lt;br&gt;• Handle missing (ffill/bfill)&lt;br&gt;• StandardScaler (fitted params)&lt;br&gt;• Create sliding windows (10×11)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="170" width="250" x="60" y="200" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-predict" parent="middleware-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;" value="&lt;b&gt;3. Predict&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Feed sequences to models&lt;br&gt;(see AI System →)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="80" width="190" x="90" y="430" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-decision" parent="middleware-group" style="shape=diamond;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;size=25;" value="&lt;b&gt;4. Decision Logic&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;anomaly_score &gt; threshold?&lt;br&gt;&lt;br&gt;• 95th pctl → Warning&lt;br&gt;• 99th pctl → High&lt;br&gt;• 99.9th pctl → Disaster&lt;br&gt;&lt;br&gt;Apply cooldown (5 min)&lt;br&gt;to avoid alert fatigue&lt;/font&gt;" vertex="1">
-          <mxGeometry height="180" width="250" x="60" y="570" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-alert" parent="middleware-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;arcSize=15;fontSize=11;" value="&lt;b&gt;5. Send Alert to Zabbix&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;zabbix_sender or API call&lt;br&gt;&lt;br&gt;Payload:&lt;br&gt;• anomaly_score: 0.87&lt;br&gt;• attack_type: &quot;DDoS&quot;&lt;br&gt;• confidence: 0.92&lt;br&gt;• severity: &quot;High&quot;&lt;br&gt;• recommended_action: &quot;…&quot;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="160" width="240" x="65" y="790" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-a1" edge="1" parent="middleware-group" source="mw-fetch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" target="mw-preprocess">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-a1-label" connectable="0" parent="mw-a1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d6b656;" value="raw JSON" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="mw-a2" edge="1" parent="middleware-group" source="mw-preprocess" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;strokeWidth=2;" target="mw-predict">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-a2-label" connectable="0" parent="mw-a2" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#9673a6;" value="scaled sequences&lt;br&gt;(batch, 10, 11)" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="mw-a3" edge="1" parent="middleware-group" source="mw-predict" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" target="mw-decision">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-a3-label" connectable="0" parent="mw-a3" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#6c8ebf;" value="anomaly_score +&lt;br&gt;attack_type" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="mw-a4" edge="1" parent="middleware-group" source="mw-decision" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;" target="mw-alert">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="mw-a4-label" connectable="0" parent="mw-a4" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#b85450;" value="if anomaly detected" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ai-group" parent="1" style="swimlane;startSize=40;fillColor=#d5e8d4;strokeColor=#82b366;rounded=1;arcSize=10;fontSize=13;" value="AI / ML System&#xa;(PyTorch Models)" vertex="1">
-          <mxGeometry height="750" width="380" x="630" y="20" as="geometry" />
-        </mxCell>
-        <mxCell id="ai-pipeline" parent="ai-group" style="shape=document;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;size=0.15;rounded=1;" value="&lt;b&gt;Saved Preprocessing Pipeline&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;zabbix_preprocessing_pipeline.pkl&lt;br&gt;&lt;br&gt;Contains:&lt;br&gt;• StandardScaler (fitted mean/std)&lt;br&gt;• Feature column config&lt;br&gt;• Window size = 10&lt;/font&gt;" vertex="1">
-          <mxGeometry height="140" width="270" x="60" y="80" as="geometry" />
-        </mxCell>
-        <mxCell id="ai-lstm" parent="ai-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;shadow=1;" value="&lt;b&gt;LSTM Autoencoder&lt;/b&gt;&lt;br&gt;(Primary Model)" vertex="1">
-          <mxGeometry height="100" width="240" x="70" y="250" as="geometry" />
-        </mxCell>
-        <mxCell id="ai-xgb" parent="ai-group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;shadow=1;" value="&lt;b&gt;XGBoost Classifier&lt;/b&gt;&lt;br&gt;(Bonus Model)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Output:&lt;/b&gt; attack_type + confidence&lt;/font&gt;" vertex="1">
-          <mxGeometry height="120" width="280" x="50" y="440" as="geometry" />
-        </mxCell>
-        <mxCell id="ai-threshold" parent="ai-group" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fixedSize=1;fontSize=11;size=20;" value="&lt;b&gt;Anomaly Thresholds&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Computed from validation set:&lt;br&gt;• 95th percentile → Warning&lt;br&gt;• 99th percentile → High&lt;br&gt;• 99.9th percentile → Disaster&lt;/font&gt;" vertex="1">
-          <mxGeometry height="100" width="280" x="50" y="600" as="geometry" />
-        </mxCell>
-        <mxCell id="ai-a1" edge="1" parent="ai-group" source="ai-lstm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;dashed=1;" target="ai-xgb">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ai-a1-label" connectable="0" parent="ai-a1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#82b366;" value="if anomaly detected →&lt;br&gt;classify attack type" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="cross-1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=3;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="120" y="635" />
-              <mxPoint x="120" y="130" />
-            </Array>
-            <mxPoint x="-30" y="635" as="sourcePoint" />
-            <mxPoint x="260" y="130" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="cross-1-label" connectable="0" parent="cross-1" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#d6b656;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;API Response&lt;/b&gt;&lt;br&gt;(history.get JSON)" vertex="1">
-          <mxGeometry relative="1" x="0.2" as="geometry">
-            <mxPoint y="85" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="cross-2" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=3;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="ai-lstm">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="598" y="490" />
-              <mxPoint x="598" y="320" />
-            </Array>
-            <mxPoint x="460" y="490" as="sourcePoint" />
-            <mxPoint x="680" y="320" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="cross-2-label" connectable="0" parent="cross-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#6c8ebf;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;Sequences (10×11)&lt;/b&gt;&lt;br&gt;→ LSTM Autoencoder" vertex="1">
-          <mxGeometry relative="1" x="-0.2" as="geometry">
-            <mxPoint x="-18" y="-41" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="cross-4" edge="1" parent="1" source="mw-alert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=3;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="zabbix-trigger">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="cross-4-label" connectable="0" parent="cross-4" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#b85450;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;zabbix_sender&lt;/b&gt;&lt;br&gt;severity + payload" vertex="1">
-          <mxGeometry relative="1" x="-0.2" as="geometry">
-            <mxPoint y="-44" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="schedule-box" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=15;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;shadow=1;" value="&lt;b&gt;⏰ Scheduled Execution&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&amp;nbsp;every 5 minutes&lt;br&gt;or systemd timer&lt;br&gt;&lt;br&gt;1. Fetch last 10 min of data&lt;br&gt;2. Preprocess with saved pipeline&lt;br&gt;3. Run LSTM → get anomaly score&lt;br&gt;4. If anomaly → run XGBoost&lt;br&gt;5. If above threshold → alert Zabbix&lt;br&gt;6. Apply cooldown dedup (5 min)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="200" width="260" x="235" y="1010" as="geometry" />
-        </mxCell>
-        <mxCell id="loop-arrow" edge="1" parent="1" source="schedule-box" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d79b00;strokeWidth=2;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="mw-alert">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="loop-label" connectable="0" parent="loop-arrow" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d79b00;fontStyle=2;" value="repeat cycle" vertex="1">
-          <mxGeometry relative="1" x="-0.3" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="model-mgmt" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;shadow=1;" value="&lt;b&gt;🔄 Model Lifecycle&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• Model versioning (v1, v2…)&lt;br&gt;• Drift detection on recon. error&lt;br&gt;• Periodic retraining schedule&lt;br&gt;• Fine-tune with real Zabbix data&lt;br&gt;• Rollback to previous version&lt;/font&gt;" vertex="1">
-          <mxGeometry height="150" width="260" x="690" y="800" as="geometry" />
-        </mxCell>
-        <mxCell id="mgmt-arrow" edge="1" parent="1" source="model-mgmt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="ai-threshold">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="cross-3" edge="1" parent="1" source="ai-xgb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=3;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="mw-decision">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
-            <mxPoint x="820" y="630" as="sourcePoint" />
-            <mxPoint x="415" y="600" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="cross-3-label" connectable="0" parent="cross-3" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#b85450;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;Results&lt;/b&gt;&lt;br&gt;anomaly_score + attack_type&lt;br&gt;+ confidence" vertex="1">
-          <mxGeometry relative="1" x="-0.2" as="geometry">
-            <mxPoint x="2" y="30" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-4" parent="1" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=20;" value="&lt;b&gt;ZabbixAIOps — Architecture Flow&lt;/b&gt;" vertex="1">
-          <mxGeometry height="40" width="350" x="-1285" y="-460" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-5" parent="1" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=1;arcSize=10;fontSize=13;" value="Zabbix Monitoring System (Ubuntu Server)" vertex="1">
-          <mxGeometry height="1030" width="360" x="-1800" y="-390" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-6" parent="pQtrbPiNdK4dRJ2ZU0vI-5" style="shape=mxgraph.cisco.servers.standard_server;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;rounded=1;arcSize=10;" value="&lt;b&gt;Zabbix Agents&lt;/b&gt;&lt;br&gt;(Monitored Hosts)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• CPU (user, system, iowait, idle)&lt;br&gt;• Memory (available, total)&lt;br&gt;• Swap (free, total)&lt;br&gt;• Disk (used%, read/write rate)&lt;br&gt;• Network (in/out bytes/s)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="160" width="240" x="50" y="50" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-7" parent="pQtrbPiNdK4dRJ2ZU0vI-5" style="shape=hexagon;perimeter=hexagonPerimeter2;size=0.25;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;fontSize=11;" value="&lt;b&gt;Zabbix Server&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Collects metrics every 60s&lt;br&gt;Stores history in DB&lt;br&gt;Manages triggers &amp; actions&lt;/font&gt;" vertex="1">
-          <mxGeometry height="100" width="220" x="60" y="260" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-8" parent="pQtrbPiNdK4dRJ2ZU0vI-5" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="&lt;b&gt;Zabbix Database&lt;/b&gt;&lt;br&gt;(PostgreSQL / MySQL)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;history / trends tables&lt;br&gt;60s interval data&lt;/font&gt;" vertex="1">
-          <mxGeometry height="120" width="180" x="80" y="400" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-9" parent="pQtrbPiNdK4dRJ2ZU0vI-5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=20;fontSize=11;" value="&lt;b&gt;Zabbix API&lt;/b&gt;&lt;br&gt;(REST / JSON-RPC)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;history.get&lt;br&gt;host.get&lt;br&gt;trigger.create&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="200" x="70" y="570" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-10" parent="pQtrbPiNdK4dRJ2ZU0vI-5" style="shape=process;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;size=0.08;fontSize=11;rounded=1;" value="&lt;b&gt;Zabbix Trigger Engine&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Receives AI severity levels&lt;br&gt;Fires alerts based on thresholds&lt;br&gt;Executes media type scripts&lt;/font&gt;" vertex="1">
-          <mxGeometry height="80" width="240" x="50" y="720" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-11" parent="pQtrbPiNdK4dRJ2ZU0vI-5" style="shape=mxgraph.basic.cloud_callout;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Zabbix Alert Noti&lt;br&gt;📊 Zabbix Dashboard&lt;/font&gt;" vertex="1">
-          <mxGeometry height="170" width="240" x="50" y="860" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-12" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-7">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-13" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-12" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#6c8ebf;" value="metrics (60s)" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-14" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-8">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-15" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#9673a6;" value="store history" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-16" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-9">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-17" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d6b656;" value="query data" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-18" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-11">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-19" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-18" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#b85450;" value="fire alerts" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-20" parent="1" style="swimlane;startSize=50;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;arcSize=10;fontSize=13;" value="Middleware Script&#xa;(Python Service / Cron)" vertex="1">
-          <mxGeometry height="970" width="370" x="-1320" y="-380" as="geometry">
-            <mxRectangle height="30" width="350" x="180" y="20" as="alternateBounds" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-21" parent="pQtrbPiNdK4dRJ2ZU0vI-20" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;" value="&lt;b&gt;1. System Fetch Data&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Call Zabbix API&lt;br&gt;history.get (last 10 min)&lt;br&gt;→ Returns raw metrics JSON&lt;/font&gt;" vertex="1">
-          <mxGeometry height="90" width="220" x="75" y="70" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-22" parent="pQtrbPiNdK4dRJ2ZU0vI-20" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=15;fontSize=11;" value="&lt;b&gt;2. Preprocess&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;ZabbixPreprocessingPipeline&lt;br&gt;.transform_inference()&lt;br&gt;&lt;br&gt;• Column mapping&lt;br&gt;• Derive features (mem_used_pct…)&lt;br&gt;• Handle missing (ffill/bfill)&lt;br&gt;• StandardScaler (fitted params)&lt;br&gt;• Create sliding windows (10×11)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="170" width="250" x="60" y="200" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-23" parent="pQtrbPiNdK4dRJ2ZU0vI-20" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;" value="&lt;b&gt;3. Predict&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Feed sequences to models&lt;br&gt;(see AI System →)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="80" width="190" x="90" y="430" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-24" parent="pQtrbPiNdK4dRJ2ZU0vI-20" style="shape=diamond;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;size=25;" value="&lt;b&gt;4. Decision Logic&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;anomaly_score &gt; threshold?&lt;br&gt;&lt;br&gt;• 95th pctl → Warning&lt;br&gt;• 99th pctl → High&lt;br&gt;• 99.9th pctl → Disaster&lt;br&gt;&lt;br&gt;Apply cooldown (5 min)&lt;br&gt;to avoid alert fatigue&lt;/font&gt;" vertex="1">
-          <mxGeometry height="180" width="250" x="60" y="570" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-25" parent="pQtrbPiNdK4dRJ2ZU0vI-20" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;arcSize=15;fontSize=11;" value="&lt;b&gt;5. Send Alert to Zabbix&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;zabbix_sender or API call&lt;br&gt;&lt;br&gt;Payload:&lt;br&gt;• anomaly_score: 0.87&lt;br&gt;• attack_type: &quot;DDoS&quot;&lt;br&gt;• confidence: 0.92&lt;br&gt;• severity: &quot;High&quot;&lt;br&gt;• recommended_action: &quot;…&quot;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="160" width="240" x="65" y="790" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-26" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-22">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-27" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-26" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d6b656;" value="raw JSON" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-28" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-22" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-23">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-29" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-28" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#9673a6;" value="scaled sequences&lt;br&gt;(batch, 10, 11)" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-30" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-24">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-31" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-30" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#6c8ebf;" value="anomaly_score +&lt;br&gt;attack_type" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-32" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;" target="pQtrbPiNdK4dRJ2ZU0vI-25">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-33" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-32" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#b85450;" value="if anomaly detected" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-34" parent="1" style="swimlane;startSize=40;fillColor=#d5e8d4;strokeColor=#82b366;rounded=1;arcSize=10;fontSize=13;" value="AI / ML System&#xa;(PyTorch Models)" vertex="1">
-          <mxGeometry height="750" width="380" x="-870" y="-380" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-35" parent="pQtrbPiNdK4dRJ2ZU0vI-34" style="shape=document;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;size=0.15;rounded=1;" value="&lt;b&gt;Saved Preprocessing Pipeline&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;zabbix_preprocessing_pipeline.pkl&lt;br&gt;&lt;br&gt;Contains:&lt;br&gt;• StandardScaler (fitted mean/std)&lt;br&gt;• Feature column config&lt;br&gt;• Window size = 10&lt;/font&gt;" vertex="1">
-          <mxGeometry height="140" width="270" x="60" y="80" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-36" parent="pQtrbPiNdK4dRJ2ZU0vI-34" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;shadow=1;" value="&lt;b&gt;LSTM Autoencoder&lt;/b&gt;&lt;br&gt;(Primary Model)" vertex="1">
-          <mxGeometry height="100" width="240" x="70" y="250" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-37" parent="pQtrbPiNdK4dRJ2ZU0vI-34" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;shadow=1;" value="&lt;b&gt;XGBoost Classifier&lt;/b&gt;&lt;br&gt;(Bonus Model)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Output:&lt;/b&gt; attack_type + confidence&lt;/font&gt;" vertex="1">
-          <mxGeometry height="120" width="280" x="50" y="440" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-38" parent="pQtrbPiNdK4dRJ2ZU0vI-34" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fixedSize=1;fontSize=11;size=20;" value="&lt;b&gt;Anomaly Thresholds&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Computed from validation set:&lt;br&gt;• 95th percentile → Warning&lt;br&gt;• 99th percentile → High&lt;br&gt;• 99.9th percentile → Disaster&lt;/font&gt;" vertex="1">
-          <mxGeometry height="100" width="280" x="50" y="600" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-39" edge="1" parent="pQtrbPiNdK4dRJ2ZU0vI-34" source="pQtrbPiNdK4dRJ2ZU0vI-36" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;dashed=1;" target="pQtrbPiNdK4dRJ2ZU0vI-37">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-40" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-39" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#82b366;" value="if anomaly detected →&lt;br&gt;classify attack type" vertex="1">
-          <mxGeometry relative="1" x="-0.1" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-41" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=3;">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-1380" y="235" />
-              <mxPoint x="-1380" y="-270" />
-            </Array>
-            <mxPoint x="-1530" y="235" as="sourcePoint" />
-            <mxPoint x="-1240" y="-270" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-42" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-41" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#d6b656;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;API Response&lt;/b&gt;&lt;br&gt;(history.get JSON)" vertex="1">
-          <mxGeometry relative="1" x="0.2" as="geometry">
-            <mxPoint y="85" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-43" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=3;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="pQtrbPiNdK4dRJ2ZU0vI-36">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="-902" y="90" />
-              <mxPoint x="-902" y="-80" />
-            </Array>
-            <mxPoint x="-1040" y="90" as="sourcePoint" />
-            <mxPoint x="-820" y="-80" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-44" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-43" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#6c8ebf;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;Sequences (10×11)&lt;/b&gt;&lt;br&gt;→ LSTM Autoencoder" vertex="1">
-          <mxGeometry relative="1" x="-0.2" as="geometry">
-            <mxPoint x="-18" y="-41" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-45" edge="1" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=3;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="pQtrbPiNdK4dRJ2ZU0vI-10">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-46" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-45" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#b85450;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;zabbix_sender&lt;/b&gt;&lt;br&gt;severity + payload" vertex="1">
-          <mxGeometry relative="1" x="-0.2" as="geometry">
-            <mxPoint y="-44" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-47" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=15;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;shadow=1;" value="&lt;b&gt;⏰ Scheduled Execution&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&amp;nbsp;every 5 minutes&lt;br&gt;or systemd timer&lt;br&gt;&lt;br&gt;1. Fetch last 10 min of data&lt;br&gt;2. Preprocess with saved pipeline&lt;br&gt;3. Run LSTM → get anomaly score&lt;br&gt;4. If anomaly → run XGBoost&lt;br&gt;5. If above threshold → alert Zabbix&lt;br&gt;6. Apply cooldown dedup (5 min)&lt;/font&gt;" vertex="1">
-          <mxGeometry height="200" width="260" x="-1265" y="610" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-48" edge="1" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-47" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d79b00;strokeWidth=2;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="pQtrbPiNdK4dRJ2ZU0vI-25">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-49" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-48" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d79b00;fontStyle=2;" value="repeat cycle" vertex="1">
-          <mxGeometry relative="1" x="-0.3" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-50" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;shadow=1;" value="&lt;b&gt;🔄 Model Lifecycle&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• Model versioning (v1, v2…)&lt;br&gt;• Drift detection on recon. error&lt;br&gt;• Periodic retraining schedule&lt;br&gt;• Fine-tune with real Zabbix data&lt;br&gt;• Rollback to previous version&lt;/font&gt;" vertex="1">
-          <mxGeometry height="150" width="260" x="-810" y="400" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-51" edge="1" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-50" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="pQtrbPiNdK4dRJ2ZU0vI-38">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-52" edge="1" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-37" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=3;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="pQtrbPiNdK4dRJ2ZU0vI-24">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points" />
-            <mxPoint x="-680" y="230" as="sourcePoint" />
-            <mxPoint x="-1085" y="200" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-53" connectable="0" parent="pQtrbPiNdK4dRJ2ZU0vI-52" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#b85450;fontStyle=1;labelBackgroundColor=#ffffff;" value="&lt;b&gt;Results&lt;/b&gt;&lt;br&gt;anomaly_score + attack_type&lt;br&gt;+ confidence" vertex="1">
-          <mxGeometry relative="1" x="-0.2" as="geometry">
-            <mxPoint x="2" y="30" as="offset" />
-          </mxGeometry>
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+<mxfile host="65bd71144e">
+    <diagram id="zabbix-aiops-flow" name="Production Flow">
+        <mxGraphModel dx="3552" dy="2601" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1800" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-4" value="&lt;b&gt;ZabbixAIOps — Architecture Flow&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;fontSize=20;" parent="1" vertex="1">
+                    <mxGeometry x="-1285" y="-460" width="350" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-5" value="Zabbix Monitoring System (Ubuntu Server)" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=1;arcSize=10;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="-1800" y="-390" width="360" height="1030" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-6" value="&lt;b&gt;Zabbix Agents&lt;/b&gt;&lt;br&gt;(Monitored Hosts)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• CPU (user, system, iowait, idle)&lt;br&gt;• Memory (available, total)&lt;br&gt;• Swap (free, total)&lt;br&gt;• Disk (used%, read/write rate)&lt;br&gt;• Network (in/out bytes/s)&lt;/font&gt;" style="shape=mxgraph.cisco.servers.standard_server;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;rounded=1;arcSize=10;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" vertex="1">
+                    <mxGeometry x="50" y="50" width="240" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-7" value="&lt;b&gt;Zabbix Server&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Collects metrics every 60s&lt;br&gt;Stores history in DB&lt;br&gt;Manages triggers &amp; actions&lt;/font&gt;" style="shape=hexagon;perimeter=hexagonPerimeter2;size=0.25;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" vertex="1">
+                    <mxGeometry x="60" y="260" width="220" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-8" value="&lt;b&gt;Zabbix Database&lt;/b&gt;&lt;br&gt;(PostgreSQL / MySQL)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;history / trends tables&lt;br&gt;60s interval data&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" vertex="1">
+                    <mxGeometry x="80" y="400" width="180" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-9" value="&lt;b&gt;Zabbix API&lt;/b&gt;&lt;br&gt;(REST / JSON-RPC)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;history.get&lt;br&gt;host.get&lt;br&gt;trigger.create&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=20;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" vertex="1">
+                    <mxGeometry x="70" y="570" width="200" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-10" value="&lt;b&gt;Zabbix Trigger Engine&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Receives AI severity levels&lt;br&gt;Fires alerts based on thresholds&lt;br&gt;Executes media type scripts&lt;/font&gt;" style="shape=process;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;size=0.08;fontSize=11;rounded=1;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" vertex="1">
+                    <mxGeometry x="50" y="720" width="240" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-11" value="&lt;b&gt;Notifications&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Zabbix Alert Noti&lt;br&gt;📊 Zabbix Dashboard&lt;/font&gt;" style="shape=mxgraph.basic.cloud_callout;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" vertex="1">
+                    <mxGeometry x="50" y="860" width="240" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-6" target="pQtrbPiNdK4dRJ2ZU0vI-7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-13" value="metrics (60s)" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#6c8ebf;" parent="pQtrbPiNdK4dRJ2ZU0vI-12" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-7" target="pQtrbPiNdK4dRJ2ZU0vI-8" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-15" value="store history" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#9673a6;" parent="pQtrbPiNdK4dRJ2ZU0vI-14" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-8" target="pQtrbPiNdK4dRJ2ZU0vI-9" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-17" value="query data" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d6b656;" parent="pQtrbPiNdK4dRJ2ZU0vI-16" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-5" source="pQtrbPiNdK4dRJ2ZU0vI-10" target="pQtrbPiNdK4dRJ2ZU0vI-11" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-19" value="fire alerts" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#b85450;" parent="pQtrbPiNdK4dRJ2ZU0vI-18" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-20" value="Middleware Script&#xa;(Python Service / Cron)" style="swimlane;startSize=50;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;arcSize=10;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="-1320" y="-380" width="370" height="970" as="geometry">
+                        <mxRectangle x="180" y="20" width="350" height="30" as="alternateBounds"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-21" value="&lt;b&gt;1. System Fetch Data&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Call Zabbix API&lt;br&gt;history.get (last 10 min)&lt;br&gt;→ Returns raw metrics JSON&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" vertex="1">
+                    <mxGeometry x="75" y="70" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-22" value="&lt;b&gt;2. Preprocess&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;ZabbixPreprocessingPipeline&lt;br&gt;.transform_inference()&lt;br&gt;&lt;br&gt;• Column mapping&lt;br&gt;• Derive features (mem_used_pct…)&lt;br&gt;• Handle missing (ffill/bfill)&lt;br&gt;• StandardScaler (fitted params)&lt;br&gt;• Create sliding windows (10×11)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;arcSize=15;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" vertex="1">
+                    <mxGeometry x="60" y="200" width="250" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-23" value="&lt;b&gt;3. Predict&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Feed sequences to models&lt;br&gt;(see AI System →)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" vertex="1">
+                    <mxGeometry x="90" y="430" width="190" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-24" value="&lt;b&gt;4. Decision Logic&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;anomaly_score &gt; threshold?&lt;br&gt;&lt;br&gt;• 95th pctl → Warning&lt;br&gt;• 99th pctl → High&lt;br&gt;• 99.9th pctl → Disaster&lt;br&gt;&lt;br&gt;Apply cooldown (5 min)&lt;br&gt;to avoid alert fatigue&lt;/font&gt;" style="shape=diamond;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;size=25;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" vertex="1">
+                    <mxGeometry x="60" y="570" width="250" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-25" value="&lt;b&gt;5. Send Alert to Zabbix&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;zabbix_sender or API call&lt;br&gt;&lt;br&gt;Payload:&lt;br&gt;• anomaly_score: 0.87&lt;br&gt;• attack_type: &quot;DDoS&quot;&lt;br&gt;• confidence: 0.92&lt;br&gt;• severity: &quot;High&quot;&lt;br&gt;• recommended_action: &quot;…&quot;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;arcSize=15;fontSize=11;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" vertex="1">
+                    <mxGeometry x="65" y="790" width="240" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-26" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-21" target="pQtrbPiNdK4dRJ2ZU0vI-22" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-27" value="raw JSON" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d6b656;" parent="pQtrbPiNdK4dRJ2ZU0vI-26" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-22" target="pQtrbPiNdK4dRJ2ZU0vI-23" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-29" value="scaled sequences&lt;br&gt;(batch, 10, 11)" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#9673a6;" parent="pQtrbPiNdK4dRJ2ZU0vI-28" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-30" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-23" target="pQtrbPiNdK4dRJ2ZU0vI-24" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-31" value="anomaly_score +&lt;br&gt;attack_type" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#6c8ebf;" parent="pQtrbPiNdK4dRJ2ZU0vI-30" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-32" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-20" source="pQtrbPiNdK4dRJ2ZU0vI-24" target="pQtrbPiNdK4dRJ2ZU0vI-25" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-33" value="if anomaly detected" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#b85450;" parent="pQtrbPiNdK4dRJ2ZU0vI-32" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-34" value="AI / ML System&#xa;(PyTorch Models)" style="swimlane;startSize=40;fillColor=#d5e8d4;strokeColor=#82b366;rounded=1;arcSize=10;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="-870" y="-380" width="380" height="750" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-35" value="&lt;b&gt;Saved Preprocessing Pipeline&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;zabbix_preprocessing_pipeline.pkl&lt;br&gt;&lt;br&gt;Contains:&lt;br&gt;• StandardScaler (fitted mean/std)&lt;br&gt;• Feature column config&lt;br&gt;• Window size = 10&lt;/font&gt;" style="shape=document;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;size=0.15;rounded=1;" parent="pQtrbPiNdK4dRJ2ZU0vI-34" vertex="1">
+                    <mxGeometry x="60" y="80" width="270" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-36" value="&lt;b&gt;LSTM Autoencoder&lt;/b&gt;&lt;br&gt;(Primary Model)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;shadow=1;" parent="pQtrbPiNdK4dRJ2ZU0vI-34" vertex="1">
+                    <mxGeometry x="70" y="250" width="240" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-37" value="&lt;b&gt;XGBoost Classifier&lt;/b&gt;&lt;br&gt;(Bonus Model)&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Output:&lt;/b&gt; attack_type + confidence&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;shadow=1;" parent="pQtrbPiNdK4dRJ2ZU0vI-34" vertex="1">
+                    <mxGeometry x="50" y="440" width="280" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-38" value="&lt;b&gt;Anomaly Thresholds&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Computed from validation set:&lt;br&gt;• 95th percentile → Warning&lt;br&gt;• 99th percentile → High&lt;br&gt;• 99.9th percentile → Disaster&lt;/font&gt;" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fixedSize=1;fontSize=11;size=20;" parent="pQtrbPiNdK4dRJ2ZU0vI-34" vertex="1">
+                    <mxGeometry x="50" y="600" width="280" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;dashed=1;" parent="pQtrbPiNdK4dRJ2ZU0vI-34" source="pQtrbPiNdK4dRJ2ZU0vI-36" target="pQtrbPiNdK4dRJ2ZU0vI-37" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-40" value="if anomaly detected →&lt;br&gt;classify attack type" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#82b366;" parent="pQtrbPiNdK4dRJ2ZU0vI-39" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-41" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=3;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="-1380" y="235"/>
+                            <mxPoint x="-1380" y="-270"/>
+                        </Array>
+                        <mxPoint x="-1530" y="235" as="sourcePoint"/>
+                        <mxPoint x="-1240" y="-270" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-42" value="&lt;b&gt;API Response&lt;/b&gt;&lt;br&gt;(history.get JSON)" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#d6b656;fontStyle=1;labelBackgroundColor=#ffffff;" parent="pQtrbPiNdK4dRJ2ZU0vI-41" connectable="0" vertex="1">
+                    <mxGeometry x="0.2" relative="1" as="geometry">
+                        <mxPoint y="85" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-43" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=3;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="1" target="pQtrbPiNdK4dRJ2ZU0vI-36" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="-902" y="90"/>
+                            <mxPoint x="-902" y="-80"/>
+                        </Array>
+                        <mxPoint x="-1040" y="90" as="sourcePoint"/>
+                        <mxPoint x="-820" y="-80" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-44" value="&lt;b&gt;Sequences (10×11)&lt;/b&gt;&lt;br&gt;→ LSTM Autoencoder" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#6c8ebf;fontStyle=1;labelBackgroundColor=#ffffff;" parent="pQtrbPiNdK4dRJ2ZU0vI-43" connectable="0" vertex="1">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint x="-18" y="-41" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-45" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=3;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-25" target="pQtrbPiNdK4dRJ2ZU0vI-10" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-46" value="&lt;b&gt;zabbix_sender&lt;/b&gt;&lt;br&gt;severity + payload" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#b85450;fontStyle=1;labelBackgroundColor=#ffffff;" parent="pQtrbPiNdK4dRJ2ZU0vI-45" connectable="0" vertex="1">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint y="-44" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-47" value="&lt;b&gt;⏰ Scheduled Execution&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&amp;nbsp;every 5 minutes&lt;br&gt;or systemd timer&lt;br&gt;&lt;br&gt;1. Fetch last 10 min of data&lt;br&gt;2. Preprocess with saved pipeline&lt;br&gt;3. Run LSTM → get anomaly score&lt;br&gt;4. If anomaly → run XGBoost&lt;br&gt;5. If above threshold → alert Zabbix&lt;br&gt;6. Apply cooldown dedup (5 min)&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=15;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;shadow=1;" parent="1" vertex="1">
+                    <mxGeometry x="-1265" y="610" width="260" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-48" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d79b00;strokeWidth=2;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-47" target="pQtrbPiNdK4dRJ2ZU0vI-25" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-49" value="repeat cycle" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d79b00;fontStyle=2;" parent="pQtrbPiNdK4dRJ2ZU0vI-48" connectable="0" vertex="1">
+                    <mxGeometry x="-0.3" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-50" value="&lt;b&gt;🔄 Model Lifecycle&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;• Model versioning (v1, v2…)&lt;br&gt;• Drift detection on recon. error&lt;br&gt;• Periodic retraining schedule&lt;br&gt;• Fine-tune with real Zabbix data&lt;br&gt;• Rollback to previous version&lt;/font&gt;" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=15;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;shadow=1;" parent="1" vertex="1">
+                    <mxGeometry x="-810" y="400" width="260" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-51" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-50" target="pQtrbPiNdK4dRJ2ZU0vI-38" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-52" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=3;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="1" source="pQtrbPiNdK4dRJ2ZU0vI-37" target="pQtrbPiNdK4dRJ2ZU0vI-24" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points"/>
+                        <mxPoint x="-680" y="230" as="sourcePoint"/>
+                        <mxPoint x="-1085" y="200" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="pQtrbPiNdK4dRJ2ZU0vI-53" value="&lt;b&gt;Results&lt;/b&gt;&lt;br&gt;anomaly_score + attack_type&lt;br&gt;+ confidence" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=10;fontColor=#b85450;fontStyle=1;labelBackgroundColor=#ffffff;" parent="pQtrbPiNdK4dRJ2ZU0vI-52" connectable="0" vertex="1">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint x="2" y="30" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-swimlane" value="Training Data Pipeline&#xa;(Offline — Seeded Datasets)" style="swimlane;startSize=50;fillColor=#f0e6ff;strokeColor=#7c4dff;rounded=1;arcSize=10;fontSize=13;" vertex="1" parent="1">
+                    <mxGeometry x="-310" y="-700" width="600" height="680" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-phase1" value="&lt;b&gt;Phase 1: Synthetic Normal Data&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;synthetic_dataset_seed.py&lt;br&gt;&lt;br&gt;• 200K+ rows of normal activities&lt;br&gt;• 8 activity types (idle, login, coding,&lt;br&gt;&amp;nbsp;&amp;nbsp;package update, file ops, backup,&lt;br&gt;&amp;nbsp;&amp;nbsp;heavy compute, logout)&lt;br&gt;• AR(1) temporal correlation + noise&lt;br&gt;• Unsupervised (all normal)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;arcSize=15;fontSize=11;" vertex="1" parent="seed-swimlane">
+                    <mxGeometry x="30" y="70" width="240" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-phase2" value="&lt;b&gt;Phase 2: Real Zabbix Data&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;CSV exports from Zabbix DB&lt;br&gt;&lt;br&gt;• zabbix_7k.csv / zabbix_10k.csv&lt;br&gt;• Deduplication (remove stale rows)&lt;br&gt;• Refit scaler on real distributions&lt;br&gt;• Fine-tune LSTM (freeze → unfreeze)&lt;br&gt;• Unsupervised (all normal)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;arcSize=15;fontSize=11;" vertex="1" parent="seed-swimlane">
+                    <mxGeometry x="30" y="290" width="240" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-attack" value="&lt;b&gt;Phase 3: Attack Pattern Seeding&lt;/b&gt;&lt;br&gt;&lt;hr&gt;&lt;font style=&quot;font-size:10px&quot;&gt;attack_dataset_seed.py&lt;br&gt;&lt;br&gt;• 9 classes (normal + 8 attacks):&lt;br&gt;&amp;nbsp;&amp;nbsp;cryptominer, ddos_flood,&lt;br&gt;&amp;nbsp;&amp;nbsp;data_exfiltration, ransomware,&lt;br&gt;&amp;nbsp;&amp;nbsp;memory_leak, fork_bomb,&lt;br&gt;&amp;nbsp;&amp;nbsp;brute_force, disk_failure&lt;br&gt;• 3 intensity levels per attack&lt;br&gt;• Supervised (labeled)&lt;br&gt;• Features extracted via LSTM&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;arcSize=15;fontSize=11;" vertex="1" parent="seed-swimlane">
+                    <mxGeometry x="300" y="140" width="250" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-train-lstm" value="&lt;b&gt;train_lstm_model.ipynb&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Phase 1 → LSTM Autoencoder&lt;/font&gt;" style="shape=document;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;size=0.12;rounded=1;" vertex="1" parent="seed-swimlane">
+                    <mxGeometry x="30" y="500" width="200" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-finetune" value="&lt;b&gt;finetune_lstm_model.ipynb&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Phase 2 → Fine-tuned LSTM&lt;/font&gt;" style="shape=document;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;size=0.12;rounded=1;" vertex="1" parent="seed-swimlane">
+                    <mxGeometry x="30" y="590" width="200" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-xgboost" value="&lt;b&gt;train_xgboost_classifier.ipynb&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Phase 3 → XGBoost Classifier&lt;/font&gt;" style="shape=document;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;size=0.12;rounded=1;" vertex="1" parent="seed-swimlane">
+                    <mxGeometry x="310" y="500" width="230" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-edge1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" parent="seed-swimlane" source="seed-phase1" target="seed-train-lstm">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-edge1-label" value="unsupervised" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#6c8ebf;" connectable="0" vertex="1" parent="seed-edge1">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;" edge="1" parent="seed-swimlane" source="seed-phase2" target="seed-finetune">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-edge2-label" value="fine-tune" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#82b366;" connectable="0" vertex="1" parent="seed-edge2">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" edge="1" parent="seed-swimlane" source="seed-attack" target="seed-xgboost">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="425" y="330"/>
+                            <mxPoint x="425" y="330"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge3-label" value="supervised (9 classes)" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=9;fontColor=#d6b656;" connectable="0" vertex="1" parent="seed-edge3">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge-lstm-to-xgb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#9673a6;strokeWidth=2;dashed=1;" edge="1" parent="seed-swimlane" source="seed-finetune" target="seed-xgboost">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="350" y="620"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge-lstm-to-xgb-label" value="LSTM features →&lt;br&gt;XGBoost input" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=12;fontColor=#9673a6;" connectable="0" vertex="1" parent="seed-edge-lstm-to-xgb">
+                    <mxGeometry x="-0.1" relative="1" as="geometry">
+                        <mxPoint x="-1" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c4dff;strokeWidth=3;dashed=1;dashPattern=8 4;" edge="1" parent="1" source="seed-finetune" target="pQtrbPiNdK4dRJ2ZU0vI-36">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="seed-edge4-label" value="&lt;b&gt;deploy model weights&lt;/b&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=13;fontColor=#7c4dff;labelBackgroundColor=#ffffff;" connectable="0" vertex="1" parent="seed-edge4">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint x="-19" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7c4dff;strokeWidth=3;dashed=1;dashPattern=8 4;" edge="1" parent="1" source="seed-xgboost" target="pQtrbPiNdK4dRJ2ZU0vI-37">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="80" y="130"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="seed-edge5-label" value="&lt;b&gt;deploy classifier&lt;/b&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;fontSize=16;fontColor=#7c4dff;labelBackgroundColor=#ffffff;" connectable="0" vertex="1" parent="seed-edge5">
+                    <mxGeometry x="-0.2" relative="1" as="geometry">
+                        <mxPoint x="-229" y="-5" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
 </mxfile>

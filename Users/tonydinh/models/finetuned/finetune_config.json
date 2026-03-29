@@ -1,0 +1,29 @@
+{
+  "phase_a_lr": 0.0001,
+  "phase_a_epochs": 10,
+  "phase_a_patience": 5,
+  "freeze_encoder": true,
+  "phase_b_encoder_lr": 1e-05,
+  "phase_b_decoder_lr": 0.0001,
+  "phase_b_epochs": 20,
+  "phase_b_patience": 5,
+  "weight_decay": 0.0001,
+  "grad_clip_norm": 1.0,
+  "scheduler_factor": 0.5,
+  "scheduler_patience": 3,
+  "min_lr": 1e-07,
+  "dedup_epsilon": 0.01,
+  "batch_size": 64,
+  "window_size": 10,
+  "train_ratio": 0.7,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "threshold_percentile": 95,
+  "phase1_model_path": "Users/tonydinh/models/lstm_autoencoder_best.pt",
+  "phase1_artifacts_path": "Users/tonydinh/models/training_artifacts.json",
+  "real_csv_paths": [
+    "Users/tonydinh/src/data/zabbix_7k.csv",
+    "Users/tonydinh/src/data/zabbix_10k.csv"
+  ],
+  "output_dir": "Users/tonydinh/models/finetuned"
+}
