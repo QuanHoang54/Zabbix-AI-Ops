@@ -67,6 +67,9 @@ def send_alert(
         'severity': sev,
         'action': sev_info['action'],
         'source': source,
+        'attack_type': prediction.get('attack_type', 'unknown'),
+        'attack_confidence': prediction.get('attack_confidence', 0.0),
+        'probabilities': prediction.get('probabilities', {}),
         'timestamp': now.isoformat(),
     })
 
@@ -75,6 +78,8 @@ def send_alert(
         (TRAPPER_KEYS['severity'], sev),
         (TRAPPER_KEYS['severity_code'], str(prediction['severity_code'])),
         (TRAPPER_KEYS['details'], details),
+        (TRAPPER_KEYS['attack_type'], prediction.get('attack_type', 'unknown')),
+        (TRAPPER_KEYS['attack_confidence'], str(round(prediction.get('attack_confidence', 0.0), 4))),
     ]
 
     return send_to_zabbix_batch(

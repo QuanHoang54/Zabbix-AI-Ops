@@ -30,6 +30,8 @@ TRAPPER_KEYS = {
     'severity': os.getenv('TRAPPER_KEY_SEVERITY', 'ai.anomaly.severity'),
     'severity_code': os.getenv('TRAPPER_KEY_CODE', 'ai.anomaly.severity_code'),
     'details': os.getenv('TRAPPER_KEY_DETAILS', 'ai.anomaly.details'),
+    'attack_type': os.getenv('TRAPPER_KEY_ATTACK_TYPE', 'ai.anomaly.attack_type'),
+    'attack_confidence': os.getenv('TRAPPER_KEY_ATTACK_CONF', 'ai.anomaly.attack_confidence'),
 }
 
 
@@ -42,6 +44,24 @@ DEFAULT_INTERVAL = int(os.getenv('DEFAULT_INTERVAL', '60'))
 
 
 # ══════════════════════════════════════════════════════════════════
+# Email Alert Settings
+# ══════════════════════════════════════════════════════════════════
+ALERT_EMAIL_ENABLED = os.getenv('ALERT_EMAIL_ENABLED', 'false').lower() in ('true', '1', 'yes')
+ALERT_SMTP_HOST = os.getenv('ALERT_SMTP_HOST', 'smtp.gmail.com')
+ALERT_SMTP_PORT = int(os.getenv('ALERT_SMTP_PORT', '587'))
+ALERT_SMTP_USER = os.getenv('ALERT_SMTP_USER', '')
+ALERT_SMTP_PASSWORD = os.getenv('ALERT_SMTP_PASSWORD', '')
+ALERT_SENDER = os.getenv('ALERT_SENDER', ALERT_SMTP_USER)
+ALERT_RECIPIENTS = [
+    r.strip() for r in os.getenv('ALERT_RECIPIENTS', '').split(',') if r.strip()
+]
+ALERT_MIN_SEVERITY = os.getenv('ALERT_MIN_SEVERITY', 'High')          # High | Disaster
+ALERT_CONSECUTIVE_HITS = int(os.getenv('ALERT_CONSECUTIVE_HITS', '3'))
+ALERT_TIME_WINDOW_SEC = int(os.getenv('ALERT_TIME_WINDOW_SEC', '300'))   # 5 minutes
+ALERT_EMAIL_COOLDOWN_SEC = int(os.getenv('ALERT_EMAIL_COOLDOWN_SEC', '600'))  # 10 min cooldown
+
+
+# ══════════════════════════════════════════════════════════════════
 # Model & Artifact Paths
 # ══════════════════════════════════════════════════════════════════
 _USER_DIR = _PROJECT_ROOT / 'Users' / 'tonydinh'
@@ -49,6 +69,10 @@ MODEL_DIR = Path(os.getenv('MODEL_DIR', str(_USER_DIR / 'models')))
 MODEL_PATH = MODEL_DIR / os.getenv('MODEL_FILENAME', 'lstm_autoencoder_best.pt')
 ARTIFACTS_PATH = MODEL_DIR / os.getenv('ARTIFACTS_FILENAME', 'training_artifacts.json')
 PIPELINE_PATH = Path(os.getenv('PIPELINE_PATH', str(_USER_DIR / 'src' / 'zabbix_preprocessing_pipeline.pkl')))
+
+# ── XGBoost Classifier (attack classification — Stage 2) ─────────
+XGBOOST_DIR = Path(os.getenv('XGBOOST_DIR', str(MODEL_DIR / 'xgboost')))
+ENABLE_XGBOOST = os.getenv('ENABLE_XGBOOST', 'true').lower() in ('true', '1', 'yes')
 
 
 # ══════════════════════════════════════════════════════════════════
@@ -71,6 +95,7 @@ def get_config_summary() -> str:
         f"  Model:     {MODEL_PATH}\n"
         f"  Pipeline:  {PIPELINE_PATH}\n"
         f"  Artifacts: {ARTIFACTS_PATH}\n"
+        f"  XGBoost:   {XGBOOST_DIR} ({'enabled' if ENABLE_XGBOOST else 'disabled'})\n"
         f"  Fetch:     last {FETCH_MINUTES} min\n"
         f"  Cooldown:  {COOLDOWN_SECONDS}s"
     )

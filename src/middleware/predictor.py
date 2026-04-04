@@ -3,15 +3,18 @@ Model loading, inference, and severity classification.
 """
 
 import json
+import logging
 import pickle
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 import torch
 
 from src.models.lstm_autoencoder import LSTMAutoencoder
 from src.pipeline.preprocessing import ZABBIX_COLUMN_MAP
-from src.middleware.config import MODEL_PATH, ARTIFACTS_PATH, PIPELINE_PATH
+from src.middleware.config import MODEL_PATH, ARTIFACTS_PATH, PIPELINE_PATH, XGBOOST_DIR, ENABLE_XGBOOST
+
+logger = logging.getLogger(__name__)
 
 
 def load_artifacts(artifacts_path=None) -> Dict:
@@ -136,3 +139,39 @@ def predict(model, sequences: np.ndarray, device, thresholds: Dict) -> List[Dict
             'severity_code': code,
         })
     return results
+
+
+# ══════════════════════════════════════════════════════════════════
+# Stage 2 — XGBoost Attack Classification
+# ══════════════════════════════════════════════════════════════════
+
+def load_classifier(xgboost_dir=None) -> Optional['AttackClassifier']:
+    """Load the XGBoost attack classifier. Returns None if disabled or missing."""
+    if not ENABLE_XGBOOST:
+        logger.info("XGBoost classifier disabled via config")
+        return None
+
+    from src.models.xgboost_classifier import AttackClassifier
+    model_dir = str(xgboost_dir or XGBOOST_DIR)
+    try:
+        classifier = AttackClassifier.load(model_dir)
+        logger.info(f"XGBoost classifier loaded ({len(classifier.attack_types)} classes)")
+        return classifier
+    except FileNotFoundError as e:
+        logger.warning(f"XGBoost model not found at {model_dir}: {e}")
+        return None
+
+
+def classify_attack(
+    classifier,
+    lstm_model: torch.nn.Module,
+    sequences: np.ndarray,
+    device: torch.device,
+    feature_cols: List[str],
+) -> List[Dict]:
+    """
+    Run XGBoost attack classification on anomalous windows.
+
+    Returns list of dicts with: attack_type, confidence, probabilities
+    """
+    return classifier.classify(lstm_model, sequences, device, feature_cols)

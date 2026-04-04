@@ -23,7 +23,9 @@
   "phase1_artifacts_path": "Users/tonydinh/models/training_artifacts.json",
   "real_csv_paths": [
     "Users/tonydinh/src/data/zabbix_7k.csv",
-    "Users/tonydinh/src/data/zabbix_10k.csv"
+    "Users/tonydinh/src/data/zabbix_10k.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_7d-2.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_10d-2.csv"
   ],
   "output_dir": "Users/tonydinh/models/finetuned"
 }

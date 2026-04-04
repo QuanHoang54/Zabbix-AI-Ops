@@ -1,0 +1,28 @@
+{
+  "n_estimators": 300,
+  "max_depth": 6,
+  "learning_rate": 0.1,
+  "subsample": 0.8,
+  "colsample_bytree": 0.8,
+  "reg_alpha": 0.1,
+  "reg_lambda": 1.0,
+  "min_child_weight": 3,
+  "eval_metric": "mlogloss",
+  "early_stopping_rounds": 20,
+  "n_cv_folds": 5,
+  "samples_per_class": 800,
+  "test_ratio": 0.2,
+  "intensities": [
+    "mild",
+    "moderate",
+    "severe"
+  ],
+  "use_latent_features": true,
+  "use_error_features": true,
+  "use_window_stats": true,
+  "lstm_model_path": "Users/tonydinh/models/finetuned/lstm_autoencoder_finetuned.pt",
+  "lstm_artifacts_path": "Users/tonydinh/models/finetuned/finetuned_artifacts.json",
+  "lstm_fallback_path": "Users/tonydinh/models/lstm_autoencoder_best.pt",
+  "lstm_fallback_artifacts": "Users/tonydinh/models/training_artifacts.json",
+  "output_dir": "Users/tonydinh/models/xgboost"
+}

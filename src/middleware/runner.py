@@ -17,8 +17,10 @@ from src.middleware.config import (
 )
 from src.middleware.predictor import (
     load_artifacts, load_model, load_scaler, preprocess, predict,
+    load_classifier, classify_attack,
 )
 from src.middleware.sender import send_alert
+from src.middleware.email_notifier import AnomalyEmailNotifier
 from src.middleware.simulator import SCENARIOS, simulate_data
 
 # Import Zabbix API client from project utils
@@ -82,6 +84,21 @@ def run_loop(
     scaler = load_scaler()
     print(f"  Pipeline:  scaler loaded")
 
+    # ── XGBoost classifier (Stage 2 — attack classification) ──────
+    classifier = load_classifier()
+    if classifier:
+        print(f"  XGBoost:   loaded ({len(classifier.attack_types)} attack classes)")
+    else:
+        print(f"  XGBoost:   disabled or not found (Stage 2 skipped)")
+
+    # ── Email notifier (loosely-coupled, self-contained) ──────────
+    notifier = AnomalyEmailNotifier()
+    if notifier.enabled:
+        print(f"  Email:     ON → {len(notifier.recipients)} recipient(s), "
+              f"{notifier._tracker.required_hits} hits in {notifier._tracker.window_sec}s window")
+    else:
+        print(f"  Email:     OFF (set ALERT_EMAIL_ENABLED=true in .env)")
+
     # ── Zabbix API client (only if --live) ────────────────────────
     zapi = None
     if live:
@@ -139,12 +156,32 @@ def run_loop(
             preds = predict(model, seqs, device, thresholds)
             latest = preds[-1]
 
+            # ── CLASSIFY (Stage 2 — XGBoost attack type) ─────────
+            if classifier and latest['is_anomaly']:
+                try:
+                    cls_results = classify_attack(
+                        classifier, model, seqs[-1:], device, feature_cols,
+                    )
+                    latest['attack_type'] = cls_results[0]['attack_type']
+                    latest['attack_confidence'] = cls_results[0]['confidence']
+                    latest['probabilities'] = cls_results[0].get('probabilities', {})
+                except Exception as e:
+                    logger.warning(f"XGBoost classification failed: {e}")
+                    latest['attack_type'] = 'unknown'
+                    latest['attack_confidence'] = 0.0
+                    latest['probabilities'] = {}
+            else:
+                latest['attack_type'] = 'normal'
+                latest['attack_confidence'] = 1.0
+                latest['probabilities'] = {}
+
             # ── Color-coded severity output ───────────────────────
             sev = latest['severity']
             score = latest['anomaly_score']
             c = _SEV_COLORS.get(sev, '0')
             print(f"| {source:<20s} | score={score:>10.6f} | "
-                  f"\033[{c}m{sev:<10s}\033[0m | ", end="")
+                  f"\033[{c}m{sev:<10s}\033[0m | "
+                  f"attack={latest['attack_type']:<20s} | ", end="")
 
             # ── SEND ──────────────────────────────────────────────
             if latest['is_anomaly']:
@@ -159,6 +196,13 @@ def run_loop(
                 print(f"-> {result['message']}")
             else:
                 print(f"-> OK (no alert)")
+
+            # ── EMAIL NOTIFICATION (loosely-coupled) ──────────────
+            email_result = notifier.record(latest, source)
+            if email_result['notified']:
+                print(f"         ✉ {email_result['message']}")
+            elif latest['is_anomaly'] and notifier.enabled:
+                logger.debug(f"Email: {email_result['message']}")
 
             # ── WAIT ──────────────────────────────────────────────
             elapsed = time.time() - t_start
