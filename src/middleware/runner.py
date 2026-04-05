@@ -8,6 +8,7 @@ import time
 import logging
 from datetime import datetime
 
+import pandas as pd
 import torch
 
 from src.middleware.config import (
@@ -21,7 +22,10 @@ from src.middleware.predictor import (
 )
 from src.middleware.sender import send_alert
 from src.middleware.email_notifier import AnomalyEmailNotifier
-from src.middleware.simulator import SCENARIOS, simulate_data
+from src.middleware.simulator import (
+    SCENARIOS, DEMO_SCENARIOS, simulate_data,
+    get_demo_phase, get_demo_total_iterations,
+)
 
 # Import Zabbix API client from project utils
 _SRC_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'Users', 'tonydinh', 'src')
@@ -39,6 +43,8 @@ def run_loop(
     max_iter: int = None,
     live: bool = False,
     send: bool = False,
+    debug_data: bool = False,
+    demo_scenario: int = None,
 ):
     """
     Run the real-time anomaly detection loop.
@@ -53,16 +59,34 @@ def run_loop(
         If True, fetch from real Zabbix API; otherwise use simulation
     send : bool
         If True, actually send via zabbix_sender; otherwise dry-run
+    demo_scenario : int or None
+        If set, run a predefined demo scenario (1 or 2) instead of cycling
     """
     dry_run = not send
     scenario_cycle = list(SCENARIOS.keys())
+
+    # Demo mode overrides max_iter and disables live
+    if demo_scenario is not None:
+        demo_info = DEMO_SCENARIOS[demo_scenario]
+        demo_total = get_demo_total_iterations(demo_scenario)
+        if max_iter is None:
+            max_iter = demo_total
+        live = False  # demo always uses simulated data
 
     # ── Banner ────────────────────────────────────────────────────
     print("=" * 70)
     print("  ZabbixAIOps Middleware — Real-Time Anomaly Detection")
     print("=" * 70)
-    print(f"  Mode:      {'LIVE (Zabbix API)' if live else 'SIMULATED'}")
+    if demo_scenario is not None:
+        print(f"  Scenario:  #{demo_scenario} — {demo_info['name']}")
+        print(f"  Detail:    {demo_info['description']}")
+        print(f"  Phases:    {len(demo_info['phases'])} phases, {demo_total} iterations total")
+        for i, phase in enumerate(demo_info['phases'], 1):
+            print(f"             [{i}] {phase['label']} ({phase['iterations']} iter, {phase['scenario']})")
+    else:
+        print(f"  Mode:      {'LIVE (Zabbix API)' if live else 'SIMULATED'}")
     print(f"  Sender:    {'REAL (zabbix_sender)' if send else 'DRY RUN'}")
+    print(f"  Debug:     {'ON (print fetched data)' if debug_data else 'OFF'}")
     print(f"  Interval:  {interval}s")
     print(f"  Max iter:  {max_iter or 'infinite'}")
     print()
@@ -127,10 +151,16 @@ def run_loop(
                 break
 
             t_start = time.time()
-            scenario = scenario_cycle[(iteration - 1) % len(scenario_cycle)]
             ts = datetime.now().strftime('%H:%M:%S')
 
-            print(f"[{ts}] -- Iter {iteration} ", end="")
+            # ── Determine scenario ────────────────────────────────
+            if demo_scenario is not None:
+                scenario, phase_label, _ = get_demo_phase(demo_scenario, iteration)
+                print(f"[{ts}] -- Iter {iteration}/{max_iter} "
+                      f"\033[36m[{phase_label}]\033[0m ", end="")
+            else:
+                scenario = scenario_cycle[(iteration - 1) % len(scenario_cycle)]
+                print(f"[{ts}] -- Iter {iteration} ", end="")
 
             # ── FETCH ─────────────────────────────────────────────
             if live and zapi:
@@ -150,7 +180,33 @@ def run_loop(
                 source = f'sim:{scenario}'
 
             # ── PREPROCESS ────────────────────────────────────────
-            seqs, _ = preprocess(df, scaler, feature_cols, hp['window_size'])
+            seqs, df_proc = preprocess(df, scaler, feature_cols, hp['window_size'])
+
+            # ── DEBUG: print prediction input data ────────────────
+            if debug_data:
+                df_debug = df_proc[['timestamp'] + feature_cols].copy()
+                print(f"\n┌{'─' * 68}┐")
+                print(f"│ {'DEBUG — Prediction Input':^66s} │")
+                print(f"├{'─' * 68}┤")
+                print(f"│  Source:    {source:<54s} │")
+                print(f"│  Rows:     {len(df_debug):<54d} │")
+                print(f"│  Features: {len(feature_cols):<54d} │")
+                print(f"│  Windows:  {len(seqs):<54d} │")
+                print(f"├{'─' * 68}┤")
+                print(f"│ {'Feature':>30s} │ {'Min':>10s} │ {'Max':>10s} │ {'Mean':>10s} │")
+                print(f"├{'─' * 68}┤")
+                for col in feature_cols:
+                    vals = df_debug[col]
+                    print(f"│ {col:>30s} │ {vals.min():>10.2f} │ {vals.max():>10.2f} │ {vals.mean():>10.2f} │")
+                print(f"├{'─' * 68}┤")
+                print(f"│ Last {min(5, len(df_debug))} rows (raw values before scaling):{' ' * 25}│")
+                print(f"├{'─' * 68}┤")
+                tail = df_debug.tail(5)
+                with pd.option_context('display.max_columns', None, 'display.width', 200,
+                                       'display.float_format', '{:.4f}'.format):
+                    for line in tail.to_string(index=False).split('\n'):
+                        print(f"│  {line:<66s} │")
+                print(f"└{'─' * 68}┘\n")
 
             # ── PREDICT ───────────────────────────────────────────
             preds = predict(model, seqs, device, thresholds)

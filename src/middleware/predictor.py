@@ -26,8 +26,8 @@ def load_artifacts(artifacts_path=None) -> Dict:
     hp = artifacts['hyperparameters']
     thresholds = {
         'warning': artifacts['threshold_p95'],
-        'high': artifacts['threshold_mean_3std'],
-        'disaster': artifacts['threshold_p99'],
+        'high': artifacts['threshold_p99'],
+        'disaster': artifacts['threshold_mean_3std'],
     }
     return {
         'hyperparameters': hp,

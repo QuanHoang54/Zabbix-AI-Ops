@@ -1,7 +1,7 @@
 {
-  "threshold_p95": 0.17923569679260254,
-  "threshold_p99": 0.8326969742774963,
-  "threshold_mean_3std": 0.9837244153022766,
+  "threshold_p95": 0.08754,
+  "threshold_p99": 0.129063,
+  "threshold_mean_3std": 0.191348,
   "selected_threshold": 0.17923569679260254,
   "train_error_mean": 0.28373169898986816,
   "train_error_std": 3.375486373901367,
@@ -2679,5 +2679,10 @@
     "disk_write_rate",
     "net_in_bytes",
     "net_out_bytes"
-  ]
+  ],
+  "threshold_p95_original": 0.17923569679260254,
+  "threshold_p99_original": 0.8326969742774963,
+  "threshold_mean_3std_original": 0.9837244153022766,
+  "threshold_calibration": "normal_baseline_mad",
+  "threshold_calibration_note": "Thresholds recalibrated using median+k*MAD from normal-only training windows (cpu_user<15%, cpu_idle>80%). Original thresholds were too high because the finetuned model learned to reconstruct anomalous patterns (trained on mixed normal+attack data)."
 }

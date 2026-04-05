@@ -17,7 +17,7 @@ if _env_path.exists():
 # ══════════════════════════════════════════════════════════════════
 # Zabbix Connection
 # ══════════════════════════════════════════════════════════════════
-ZABBIX_SERVER_URL = os.getenv('ZABBIX_SERVER_URL', 'http://192.168.8.147')
+ZABBIX_SERVER_URL = os.getenv('ZABBIX_SERVER_URL', 'http://192.168.8.147/zabbix')
 ZABBIX_API_USER = os.getenv('ZABBIX_API_USER', 'Admin')
 ZABBIX_API_PASSWORD = os.getenv('ZABBIX_API_PASSWORD', 'zabbix')
 ZABBIX_HOSTNAME = os.getenv('ZABBIX_HOSTNAME', 'Ubuntu-quannh')
@@ -56,7 +56,7 @@ ALERT_RECIPIENTS = [
     r.strip() for r in os.getenv('ALERT_RECIPIENTS', '').split(',') if r.strip()
 ]
 ALERT_MIN_SEVERITY = os.getenv('ALERT_MIN_SEVERITY', 'High')          # High | Disaster
-ALERT_CONSECUTIVE_HITS = int(os.getenv('ALERT_CONSECUTIVE_HITS', '3'))
+ALERT_CONSECUTIVE_HITS = int(os.getenv('ALERT_CONSECUTIVE_HITS', '2'))
 ALERT_TIME_WINDOW_SEC = int(os.getenv('ALERT_TIME_WINDOW_SEC', '300'))   # 5 minutes
 ALERT_EMAIL_COOLDOWN_SEC = int(os.getenv('ALERT_EMAIL_COOLDOWN_SEC', '600'))  # 10 min cooldown
 
@@ -88,6 +88,8 @@ SEVERITY_MAP = {
 
 def get_config_summary() -> str:
     """Return a formatted summary of current configuration."""
+    email_status = 'ON' if ALERT_EMAIL_ENABLED else 'OFF'
+    email_info = f" → {len(ALERT_RECIPIENTS)} recipient(s)" if ALERT_EMAIL_ENABLED else ""
     return (
         f"  Server:    {ZABBIX_SERVER_URL}\n"
         f"  Hostname:  {ZABBIX_HOSTNAME}\n"
@@ -96,6 +98,7 @@ def get_config_summary() -> str:
         f"  Pipeline:  {PIPELINE_PATH}\n"
         f"  Artifacts: {ARTIFACTS_PATH}\n"
         f"  XGBoost:   {XGBOOST_DIR} ({'enabled' if ENABLE_XGBOOST else 'disabled'})\n"
+        f"  Email:     {email_status}{email_info}\n"
         f"  Fetch:     last {FETCH_MINUTES} min\n"
         f"  Cooldown:  {COOLDOWN_SECONDS}s"
     )
