@@ -65,13 +65,13 @@ ALERT_EMAIL_COOLDOWN_SEC = int(os.getenv('ALERT_EMAIL_COOLDOWN_SEC', '600'))  # 
 # Model & Artifact Paths
 # ══════════════════════════════════════════════════════════════════
 _USER_DIR = _PROJECT_ROOT / 'Users' / 'tonydinh'
-MODEL_DIR = Path(os.getenv('MODEL_DIR', str(_USER_DIR / 'models')))
-MODEL_PATH = MODEL_DIR / os.getenv('MODEL_FILENAME', 'lstm_autoencoder_best.pt')
-ARTIFACTS_PATH = MODEL_DIR / os.getenv('ARTIFACTS_FILENAME', 'training_artifacts.json')
-PIPELINE_PATH = Path(os.getenv('PIPELINE_PATH', str(_USER_DIR / 'src' / 'zabbix_preprocessing_pipeline.pkl')))
+MODEL_DIR = Path(os.getenv('MODEL_DIR', str(_USER_DIR / 'models' / 'finetuned')))
+MODEL_PATH = MODEL_DIR / os.getenv('MODEL_FILENAME', 'lstm_autoencoder_finetuned.pt')
+ARTIFACTS_PATH = MODEL_DIR / os.getenv('ARTIFACTS_FILENAME', 'finetuned_artifacts.json')
+PIPELINE_PATH = Path(os.getenv('PIPELINE_PATH', str(_USER_DIR / 'models' / 'finetuned' / 'finetuned_pipeline.pkl')))
 
 # ── XGBoost Classifier (attack classification — Stage 2) ─────────
-XGBOOST_DIR = Path(os.getenv('XGBOOST_DIR', str(MODEL_DIR / 'xgboost')))
+XGBOOST_DIR = Path(os.getenv('XGBOOST_DIR', str(_USER_DIR / 'models' / 'xgboost')))
 ENABLE_XGBOOST = os.getenv('ENABLE_XGBOOST', 'true').lower() in ('true', '1', 'yes')
 
 

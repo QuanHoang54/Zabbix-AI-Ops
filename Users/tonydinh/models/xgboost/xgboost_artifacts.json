@@ -102,12 +102,12 @@
   ],
   "n_features": 76,
   "metrics": {
-    "accuracy": 1.0,
-    "balanced_accuracy": 1.0,
-    "f1_macro": 1.0,
-    "f1_weighted": 1.0,
-    "cv_accuracy_mean": 1.0,
-    "cv_accuracy_std": 0.0
+    "accuracy": 0.9993055555555556,
+    "balanced_accuracy": 0.9993055555555556,
+    "f1_macro": 0.9993055487738053,
+    "f1_weighted": 0.9993055487738054,
+    "cv_accuracy_mean": 0.9984375,
+    "cv_accuracy_std": 0.001853659418755445
   },
   "config": {
     "n_estimators": 300,
@@ -138,7 +138,7 @@
     "output_dir": "Users/tonydinh/models/xgboost"
   },
   "lstm_model_used": "d:\\ZabbixAIOps\\ZabbixOpsML\\Users/tonydinh/models/finetuned/lstm_autoencoder_finetuned.pt",
-  "training_time_seconds": 7.1273157596588135,
+  "training_time_seconds": 2.69180965423584,
   "feature_extraction": {
     "use_latent": true,
     "use_errors": true,
