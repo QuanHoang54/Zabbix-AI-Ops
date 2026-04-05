@@ -1,12 +1,12 @@
 {
   "phase_a_lr": 0.0001,
-  "phase_a_epochs": 10,
-  "phase_a_patience": 5,
+  "phase_a_epochs": 15,
+  "phase_a_patience": 7,
   "freeze_encoder": true,
   "phase_b_encoder_lr": 1e-05,
   "phase_b_decoder_lr": 0.0001,
-  "phase_b_epochs": 20,
-  "phase_b_patience": 5,
+  "phase_b_epochs": 30,
+  "phase_b_patience": 8,
   "weight_decay": 0.0001,
   "grad_clip_norm": 1.0,
   "scheduler_factor": 0.5,
@@ -23,7 +23,10 @@
   "phase1_artifacts_path": "Users/tonydinh/models/training_artifacts.json",
   "real_csv_paths": [
     "Users/tonydinh/src/data/zabbix_7k.csv",
-    "Users/tonydinh/src/data/zabbix_10k.csv"
+    "Users/tonydinh/src/data/zabbix_10k.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_7d-2.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_7d-4.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_10d-2.csv"
   ],
   "output_dir": "Users/tonydinh/models/finetuned"
 }
