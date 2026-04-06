@@ -8,7 +8,8 @@
     "memory_leak",
     "fork_bomb",
     "brute_force",
-    "disk_failure"
+    "disk_failure",
+    "heavy_transfer"
   ],
   "label_to_name": {
     "0": "normal",
@@ -19,9 +20,10 @@
     "5": "memory_leak",
     "6": "fork_bomb",
     "7": "brute_force",
-    "8": "disk_failure"
+    "8": "disk_failure",
+    "9": "heavy_transfer"
   },
-  "n_classes": 9,
+  "n_classes": 10,
   "feature_names": [
     "latent_0",
     "latent_1",
@@ -102,12 +104,12 @@
   ],
   "n_features": 76,
   "metrics": {
-    "accuracy": 0.9993055555555556,
-    "balanced_accuracy": 0.9993055555555556,
-    "f1_macro": 0.9993055487738053,
-    "f1_weighted": 0.9993055487738054,
-    "cv_accuracy_mean": 0.9984375,
-    "cv_accuracy_std": 0.001853659418755445
+    "accuracy": 0.9996625042186973,
+    "balanced_accuracy": 0.9997835497835498,
+    "f1_macro": 0.999642281079533,
+    "f1_weighted": 0.9996627422109293,
+    "cv_accuracy_mean": 0.9994937776615112,
+    "cv_accuracy_std": 0.000491898663263663
   },
   "config": {
     "n_estimators": 300,
@@ -119,9 +121,11 @@
     "reg_lambda": 1.0,
     "min_child_weight": 3,
     "eval_metric": "mlogloss",
+    "random_state": 42,
+    "n_jobs": -1,
     "early_stopping_rounds": 20,
     "n_cv_folds": 5,
-    "samples_per_class": 800,
+    "samples_per_class": 1000,
     "test_ratio": 0.2,
     "intensities": [
       "mild",
@@ -131,19 +135,41 @@
     "use_latent_features": true,
     "use_error_features": true,
     "use_window_stats": true,
-    "lstm_model_path": "Users/tonydinh/models/finetuned/lstm_autoencoder_finetuned.pt",
-    "lstm_artifacts_path": "Users/tonydinh/models/finetuned/finetuned_artifacts.json",
-    "lstm_fallback_path": "Users/tonydinh/models/lstm_autoencoder_best.pt",
-    "lstm_fallback_artifacts": "Users/tonydinh/models/training_artifacts.json",
-    "output_dir": "Users/tonydinh/models/xgboost"
+    "lstm_model_path": "Users\\tonydinh\\models\\finetuned\\lstm_autoencoder_finetuned.pt",
+    "lstm_artifacts_path": "Users\\tonydinh\\models\\finetuned\\calibrated_artifacts.json",
+    "output_dir": "Users\\tonydinh\\models\\xgboost",
+    "pre_scale_windows": true
   },
-  "lstm_model_used": "d:\\ZabbixAIOps\\ZabbixOpsML\\Users/tonydinh/models/finetuned/lstm_autoencoder_finetuned.pt",
-  "training_time_seconds": 2.69180965423584,
+  "lstm_model_used": "D:\\ZabbixAIOps\\ZabbixOpsML\\Users\\tonydinh\\models\\finetuned\\lstm_autoencoder_finetuned.pt",
+  "lstm_scaler_used": "D:\\ZabbixAIOps\\ZabbixOpsML\\Users\\tonydinh\\models\\finetuned\\finetuned_pipeline.pkl",
+  "training_time_seconds": 3.4074628353118896,
   "feature_extraction": {
     "use_latent": true,
     "use_errors": true,
     "use_stats": true,
     "latent_dim": 32,
     "n_metric_features": 11
+  },
+  "pipeline_fix": "Windows are now scaled through LSTM's fitted StandardScaler BEFORE feature extraction. Training data augmented with simulator-generated samples processed through the full middleware preprocessing pipeline for distribution coverage.",
+  "sim_augmentation": {
+    "sim_samples_per_class": 500,
+    "sim_scenarios": [
+      "normal",
+      "ddos_flood",
+      "data_exfiltration",
+      "ransomware",
+      "memory_leak",
+      "fork_bomb",
+      "disk_failure",
+      "heavy_transfer"
+    ],
+    "total_sim_samples": 4000
+  },
+  "real_csv_augmentation": {
+    "total_real_samples": 800,
+    "target_samples": 800,
+    "csv_patterns": [
+      "zabbix_*rawkeys*.csv"
+    ]
   }
 }

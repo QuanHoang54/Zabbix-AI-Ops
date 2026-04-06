@@ -43,6 +43,12 @@ Examples:
   python run_middleware.py --max-iter 4       Run 4 iterations then stop
   python run_middleware.py --scenario 1       Gradual escalation (Normal → Disaster)
   python run_middleware.py --scenario 2       Email alert trigger demo
+  python run_middleware.py --scenario 3       DDoS flood attack
+  python run_middleware.py --scenario 4       Ransomware encryption
+  python run_middleware.py --scenario 5       Data exfiltration
+  python run_middleware.py --scenario 6       Memory leak
+  python run_middleware.py --scenario 7       Fork bomb
+  python run_middleware.py --scenario 8       Disk failure
         """,
     )
     parser.add_argument(
@@ -66,10 +72,11 @@ Examples:
         help='Print fetched metric data to terminal before prediction (debug)',
     )
     parser.add_argument(
-        '--scenario', type=int, choices=[1, 2], default=None,
+        '--scenario', type=int, choices=list(range(1, 9)), default=None,
         help='Run a predefined demo scenario: '
-             '1 = Gradual escalation (Normal → Disaster), '
-             '2 = Email alert trigger (quick High/Disaster)',
+             '1 = Gradual escalation, 2 = Email alert, '
+             '3 = DDoS, 4 = Ransomware, 5 = Exfiltration, '
+             '6 = Memory leak, 7 = Fork bomb, 8 = Disk failure',
     )
     parser.add_argument(
         '--config', action='store_true',

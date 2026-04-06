@@ -18,8 +18,9 @@ from src.middleware.config import (
 )
 from src.middleware.predictor import (
     load_artifacts, load_model, load_scaler, preprocess, predict,
-    load_classifier, classify_attack,
+    load_classifier, classify_attack, SeveritySmoother,
 )
+from src.middleware.config import XGBOOST_MIN_CONFIDENCE
 from src.middleware.sender import send_alert
 from src.middleware.email_notifier import AnomalyEmailNotifier
 from src.middleware.simulator import (
@@ -123,6 +124,10 @@ def run_loop(
     else:
         print(f"  Email:     OFF (set ALERT_EMAIL_ENABLED=true in .env)")
 
+    # ── Temporal smoother (prevents single-spike false alarms) ────
+    smoother = SeveritySmoother(window=3, min_hits=2)
+    print(f"  Smoother:  window={smoother.window}, min_hits={smoother.min_hits}")
+
     # ── Zabbix API client (only if --live) ────────────────────────
     zapi = None
     if live:
@@ -212,15 +217,28 @@ def run_loop(
             preds = predict(model, seqs, device, thresholds)
             latest = preds[-1]
 
+            # ── SMOOTH (temporal smoothing — prevent single-spike false alarms)
+            latest = smoother.smooth(latest)
+
             # ── CLASSIFY (Stage 2 — XGBoost attack type) ─────────
             if classifier and latest['is_anomaly']:
                 try:
                     cls_results = classify_attack(
                         classifier, model, seqs[-1:], device, feature_cols,
                     )
-                    latest['attack_type'] = cls_results[0]['attack_type']
-                    latest['attack_confidence'] = cls_results[0]['confidence']
-                    latest['probabilities'] = cls_results[0].get('probabilities', {})
+                    raw_type = cls_results[0]['attack_type']
+                    raw_conf = cls_results[0]['confidence']
+                    raw_probs = cls_results[0].get('probabilities', {})
+
+                    # Confidence gating: reject low-confidence classifications
+                    if raw_conf < XGBOOST_MIN_CONFIDENCE:
+                        latest['attack_type'] = 'uncertain'
+                        latest['attack_confidence'] = raw_conf
+                        latest['attack_type_raw'] = raw_type
+                    else:
+                        latest['attack_type'] = raw_type
+                        latest['attack_confidence'] = raw_conf
+                    latest['probabilities'] = raw_probs
                 except Exception as e:
                     logger.warning(f"XGBoost classification failed: {e}")
                     latest['attack_type'] = 'unknown'
@@ -235,8 +253,10 @@ def run_loop(
             sev = latest['severity']
             score = latest['anomaly_score']
             c = _SEV_COLORS.get(sev, '0')
+            raw_sev = latest.get('raw_severity', sev)
+            smooth_note = f" (raw={raw_sev})" if raw_sev != sev else ""
             print(f"| {source:<20s} | score={score:>10.6f} | "
-                  f"\033[{c}m{sev:<10s}\033[0m | "
+                  f"\033[{c}m{sev:<10s}\033[0m{smooth_note} | "
                   f"attack={latest['attack_type']:<20s} | ", end="")
 
             # ── SEND ──────────────────────────────────────────────

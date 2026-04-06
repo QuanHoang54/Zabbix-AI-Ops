@@ -1,0 +1,47 @@
+{
+  "n_estimators_options": [
+    100,
+    200,
+    300
+  ],
+  "contamination_options": [
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "max_features_options": [
+    0.5,
+    0.75,
+    1.0
+  ],
+  "max_samples_options": [
+    "auto",
+    "0.8"
+  ],
+  "window_size": 10,
+  "train_ratio": 0.7,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "dedup_epsilon": 0.01,
+  "attack_samples_per_class": 200,
+  "attack_intensities": [
+    "mild",
+    "moderate",
+    "severe"
+  ],
+  "real_csv_paths": [
+    "Users/tonydinh/src/data/zabbix_7k.csv",
+    "Users/tonydinh/src/data/zabbix_10k.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_7d-2.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_7d-4.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_10d.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_10d-1.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_10d-2.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_rawkeys_60s_10d-3.csv",
+    "Users/tonydinh/src/data/zabbix_Ubuntu-quannh_train_60s_7d.csv"
+  ],
+  "lstm_model_path": "Users/tonydinh/models/finetuned/lstm_autoencoder_finetuned.pt",
+  "lstm_artifacts_path": "Users/tonydinh/models/finetuned/finetuned_artifacts.json",
+  "output_dir": "Users/tonydinh/models/isolation_forest"
+}
