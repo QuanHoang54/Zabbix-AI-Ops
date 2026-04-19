@@ -7,6 +7,7 @@ Connects to the local Zabbix API and creates:
   - 3 Triggers based on ai.anomaly.severity_code
 """
 import json
+import os
 import sys
 import urllib.request
 import urllib.error
@@ -15,10 +16,10 @@ from getpass import getpass
 # ── Configuration ─────────────────────────────────────────────────
 ZABBIX_URL    = "http://localhost/zabbix/api_jsonrpc.php"
 ZABBIX_USER   = "Admin"
-ZABBIX_PASS   = "zabbix"          # Change if you updated the Admin password
+ZABBIX_PASS   = os.getenv("ZABBIX_PASS", "")
 TARGET_HOST   = "Ubuntu-quannh"   # Zabbix hostname for the monitored machine
 AGENT_IP      = "127.0.0.1"       # IP of the Zabbix agent on Ubuntu-quannh
-                                   # Change to actual host IP if different machine
+                                    # Change to actual host IP if different machine
 
 # Template name used in Zabbix 7.x for Linux monitoring
 LINUX_TEMPLATE = "Linux by Zabbix agent"
@@ -55,11 +56,13 @@ def main():
     print(" Zabbix AI Anomaly Detection — Setup")
     print("=" * 60)
 
+    password = ZABBIX_PASS or getpass("Enter Zabbix password for Admin: ")
+
     # 1. Login
     info("Logging into Zabbix API...")
-    token = zapi("user.login", {"username": ZABBIX_USER, "password": ZABBIX_PASS})
+    token = zapi("user.login", {"username": ZABBIX_USER, "password": password})
     if not token:
-        fail("Login failed. Check ZABBIX_USER/ZABBIX_PASS at top of script.")
+        fail("Login failed. Check ZABBIX_USER and provided ZABBIX_PASS.")
     ok(f"Logged in (token: {token[:16]}...)")
 
     # 2. Get host group: "Linux servers" or create "AI Monitoring"
@@ -250,7 +253,7 @@ def main():
     print("    severity_code=5 → Disaster")
     print()
     print("  Zabbix Frontend: http://localhost/zabbix")
-    print("  Username: Admin  |  Password: zabbix")
+    print("  Username: Admin")
     print()
     if not template_id:
         print("  NOTE: Import 'Linux by Zabbix agent' template manually to")
