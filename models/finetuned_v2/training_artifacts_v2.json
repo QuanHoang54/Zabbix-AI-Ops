@@ -1,0 +1,39 @@
+{
+  "n_features": 17,
+  "window_size": 10,
+  "latent_dim": 32,
+  "encoder_units": [
+    64,
+    32
+  ],
+  "decoder_units": [
+    32,
+    64
+  ],
+  "dropout": 0.2,
+  "feature_cols": [
+    "cpu_user_pct",
+    "cpu_system_pct",
+    "cpu_iowait_pct",
+    "cpu_idle_pct",
+    "mem_used_pct",
+    "swap_used_pct",
+    "disk_used_pct",
+    "disk_read_rate",
+    "disk_write_rate",
+    "net_in_bytes",
+    "net_out_bytes",
+    "tcp_established",
+    "tcp_syn_recv",
+    "tcp_time_wait",
+    "proc_num",
+    "ctx_switches",
+    "auth_fail_count"
+  ],
+  "training_time_sec": 1527.5,
+  "device": "cpu",
+  "phase1_epochs": 80,
+  "phase2_epochs": 60,
+  "phase1_best_val": 0.6460666954517365,
+  "phase2_best_val": 0.060143241522723136
+}

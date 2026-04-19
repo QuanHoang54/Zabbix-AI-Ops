@@ -62,19 +62,29 @@ def send_alert(
     _last_alert[sev] = now
 
     sev_info = SEVERITY_MAP.get(sev, SEVERITY_MAP['Normal'])
+    # Use Zabbix-native severity code (0/2/4/5) for trapper item,
+    # NOT the predictor's internal code (0/1/2/3).
+    # Triggers in Zabbix check: >=5 (Disaster), >=4 (High), >=2 (Warning).
+    zabbix_sev_code = sev_info['zabbix_severity']
+
     details = json.dumps({
         'score': prediction['anomaly_score'],
         'severity': sev,
         'action': sev_info['action'],
         'source': source,
+        'attack_type': prediction.get('attack_type', 'unknown'),
+        'attack_confidence': prediction.get('attack_confidence', 0.0),
+        'probabilities': prediction.get('probabilities', {}),
         'timestamp': now.isoformat(),
     })
 
     send_data = [
         (TRAPPER_KEYS['anomaly_score'], str(round(prediction['anomaly_score'], 6))),
         (TRAPPER_KEYS['severity'], sev),
-        (TRAPPER_KEYS['severity_code'], str(prediction['severity_code'])),
+        (TRAPPER_KEYS['severity_code'], str(zabbix_sev_code)),
         (TRAPPER_KEYS['details'], details),
+        (TRAPPER_KEYS['attack_type'], prediction.get('attack_type', 'unknown')),
+        (TRAPPER_KEYS['attack_confidence'], str(round(prediction.get('attack_confidence', 0.0), 4))),
     ]
 
     return send_to_zabbix_batch(

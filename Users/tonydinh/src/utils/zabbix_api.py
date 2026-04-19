@@ -319,6 +319,7 @@ def send_to_zabbix_batch(hostname, send_data, server_ip, port=10051, dry_run=Tru
             'zabbix_sender',
             '-z', server_ip,
             '-p', str(port),
+            '-T',              # timestamps are present in the input file
             '-i', tmp_path,
         ]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=15)

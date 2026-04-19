@@ -1,0 +1,146 @@
+{
+  "feature_names": [
+    "mean_cpu_user_pct",
+    "mean_cpu_system_pct",
+    "mean_cpu_iowait_pct",
+    "mean_cpu_idle_pct",
+    "mean_mem_used_pct",
+    "mean_swap_used_pct",
+    "mean_disk_used_pct",
+    "mean_disk_read_rate",
+    "mean_disk_write_rate",
+    "mean_net_in_bytes",
+    "mean_net_out_bytes",
+    "std_cpu_user_pct",
+    "std_cpu_system_pct",
+    "std_cpu_iowait_pct",
+    "std_cpu_idle_pct",
+    "std_mem_used_pct",
+    "std_swap_used_pct",
+    "std_disk_used_pct",
+    "std_disk_read_rate",
+    "std_disk_write_rate",
+    "std_net_in_bytes",
+    "std_net_out_bytes",
+    "max_cpu_user_pct",
+    "max_cpu_system_pct",
+    "max_cpu_iowait_pct",
+    "max_cpu_idle_pct",
+    "max_mem_used_pct",
+    "max_swap_used_pct",
+    "max_disk_used_pct",
+    "max_disk_read_rate",
+    "max_disk_write_rate",
+    "max_net_in_bytes",
+    "max_net_out_bytes",
+    "min_cpu_user_pct",
+    "min_cpu_system_pct",
+    "min_cpu_iowait_pct",
+    "min_cpu_idle_pct",
+    "min_mem_used_pct",
+    "min_swap_used_pct",
+    "min_disk_used_pct",
+    "min_disk_read_rate",
+    "min_disk_write_rate",
+    "min_net_in_bytes",
+    "min_net_out_bytes"
+  ],
+  "feature_cols": [
+    "cpu_user_pct",
+    "cpu_system_pct",
+    "cpu_iowait_pct",
+    "cpu_idle_pct",
+    "mem_used_pct",
+    "swap_used_pct",
+    "disk_used_pct",
+    "disk_read_rate",
+    "disk_write_rate",
+    "net_in_bytes",
+    "net_out_bytes"
+  ],
+  "feature_extraction": {
+    "method": "window_statistics",
+    "stats": [
+      "mean",
+      "std",
+      "max",
+      "min"
+    ],
+    "n_base_features": 11,
+    "n_total_features": 44
+  },
+  "best_params": {
+    "contamination": 0.01,
+    "max_features": 0.75,
+    "max_samples": "auto",
+    "n_estimators": 100
+  },
+  "threshold": 0.0,
+  "metrics": {
+    "isolation_forest": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "avg_precision": 1.0,
+      "false_positive_rate": 0.0
+    },
+    "lstm_p95": {
+      "accuracy": 0.976333,
+      "balanced_accuracy": 0.982039,
+      "precision": 0.935126,
+      "recall": 1.0,
+      "f1": 0.966475,
+      "roc_auc": 1.0,
+      "avg_precision": 1.0,
+      "false_positive_rate": 0.035922
+    },
+    "lstm_p99": {
+      "accuracy": 0.981237,
+      "balanced_accuracy": 0.985761,
+      "precision": 0.947867,
+      "recall": 1.0,
+      "f1": 0.973236,
+      "roc_auc": 1.0,
+      "avg_precision": 1.0,
+      "false_positive_rate": 0.028479
+    }
+  },
+  "per_attack_detection": {
+    "isolation_forest": {
+      "normal": 1.0,
+      "cryptominer": 1.0,
+      "ddos_flood": 1.0,
+      "data_exfiltration": 1.0,
+      "ransomware": 1.0,
+      "memory_leak": 1.0,
+      "fork_bomb": 1.0,
+      "brute_force": 1.0,
+      "disk_failure": 1.0
+    },
+    "lstm_p95": {
+      "normal": 0.964078,
+      "cryptominer": 1.0,
+      "ddos_flood": 1.0,
+      "data_exfiltration": 1.0,
+      "ransomware": 1.0,
+      "memory_leak": 1.0,
+      "fork_bomb": 1.0,
+      "brute_force": 1.0,
+      "disk_failure": 1.0
+    }
+  },
+  "grid_search": {
+    "n_combinations": 72,
+    "search_time_seconds": 55.01
+  },
+  "data_info": {
+    "train_samples": 14414,
+    "val_samples": 3088,
+    "test_samples": 3090,
+    "attack_samples": 1600,
+    "window_size": 10
+  }
+}

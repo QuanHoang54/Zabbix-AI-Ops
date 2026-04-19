@@ -3,29 +3,51 @@ Model loading, inference, and severity classification.
 """
 
 import json
+import logging
 import pickle
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 import torch
 
 from src.models.lstm_autoencoder import LSTMAutoencoder
 from src.pipeline.preprocessing import ZABBIX_COLUMN_MAP
-from src.middleware.config import MODEL_PATH, ARTIFACTS_PATH, PIPELINE_PATH
+from src.middleware.config import MODEL_PATH, ARTIFACTS_PATH, PIPELINE_PATH, XGBOOST_DIR, ENABLE_XGBOOST
+
+logger = logging.getLogger(__name__)
 
 
 def load_artifacts(artifacts_path=None) -> Dict:
-    """Load training artifacts (thresholds, hyperparameters, feature cols)."""
+    """Load training artifacts (thresholds, hyperparameters, feature cols).
+
+    Uses calibrated thresholds from ``calibration`` block if present,
+    otherwise falls back to legacy percentile-based thresholds.
+    """
     path = artifacts_path or ARTIFACTS_PATH
     with open(path, 'r') as f:
         artifacts = json.load(f)
 
     hp = artifacts['hyperparameters']
-    thresholds = {
-        'warning': artifacts['threshold_p95'],
-        'high': artifacts['threshold_mean_3std'],
-        'disaster': artifacts['threshold_p99'],
-    }
+
+    # Prefer calibrated thresholds (from calibrate_thresholds.py)
+    cal = artifacts.get('calibration')
+    if cal:
+        thresholds = {
+            'warning': cal['warning'],
+            'high': cal['high'],
+            'disaster': cal['disaster'],
+        }
+        logger.info("Using calibrated thresholds: warning=%.4f high=%.4f disaster=%.4f",
+                    thresholds['warning'], thresholds['high'], thresholds['disaster'])
+    else:
+        thresholds = {
+            'warning': artifacts['threshold_p95'],
+            'high': artifacts['threshold_p99'],
+            'disaster': artifacts['threshold_mean_3std'],
+        }
+        logger.info("Using legacy thresholds (idle-only): warning=%.4f high=%.4f disaster=%.4f",
+                    thresholds['warning'], thresholds['high'], thresholds['disaster'])
+
     return {
         'hyperparameters': hp,
         'feature_cols': artifacts['feature_cols'],
@@ -136,3 +158,103 @@ def predict(model, sequences: np.ndarray, device, thresholds: Dict) -> List[Dict
             'severity_code': code,
         })
     return results
+
+
+# ══════════════════════════════════════════════════════════════════
+# Temporal Smoothing — prevent single-spike false alarms
+# ══════════════════════════════════════════════════════════════════
+
+class SeveritySmoother:
+    """Require sustained anomalies before escalating severity.
+
+    Keeps a sliding window of recent severity codes.  The *smoothed*
+    severity is the maximum code that appears at least ``min_hits``
+    times in the last ``window`` observations.
+
+    Parameters
+    ----------
+    window : int
+        Number of recent predictions to consider (default: 3).
+    min_hits : int
+        Minimum consecutive-ish hits at a severity level to confirm it
+        (default: 2).  A single spike gets downgraded.
+    """
+
+    _SEV_NAMES = {0: 'Normal', 1: 'Warning', 2: 'High', 3: 'Disaster'}
+
+    def __init__(self, window: int = 3, min_hits: int = 2):
+        self.window = window
+        self.min_hits = min_hits
+        self._history: List[int] = []
+
+    def smooth(self, prediction: Dict) -> Dict:
+        """Apply temporal smoothing to a single prediction dict.
+
+        Adds ``raw_severity`` / ``raw_severity_code`` with the original
+        values, and updates ``severity`` / ``severity_code`` to the
+        smoothed result.
+        """
+        raw_code = prediction['severity_code']
+        self._history.append(raw_code)
+        if len(self._history) > self.window:
+            self._history = self._history[-self.window:]
+
+        # Find the highest severity that has enough support
+        smoothed_code = 0
+        for code in range(3, -1, -1):
+            if self._history.count(code) >= self.min_hits:
+                smoothed_code = code
+                break
+            # Also count *higher* codes as support for lower levels
+            count_at_or_above = sum(1 for c in self._history if c >= code)
+            if count_at_or_above >= self.min_hits:
+                smoothed_code = code
+                break
+
+        smoothed = prediction.copy()
+        smoothed['raw_severity'] = prediction['severity']
+        smoothed['raw_severity_code'] = raw_code
+        smoothed['severity'] = self._SEV_NAMES[smoothed_code]
+        smoothed['severity_code'] = smoothed_code
+        smoothed['is_anomaly'] = smoothed_code > 0
+        return smoothed
+
+    def reset(self):
+        """Clear history (e.g. on scenario change)."""
+        self._history.clear()
+
+
+# ══════════════════════════════════════════════════════════════════
+# Stage 2 — XGBoost Attack Classification
+# ══════════════════════════════════════════════════════════════════
+
+def load_classifier(xgboost_dir=None) -> Optional['AttackClassifier']:
+    """Load the XGBoost attack classifier. Returns None if disabled or missing."""
+    if not ENABLE_XGBOOST:
+        logger.info("XGBoost classifier disabled via config")
+        return None
+
+    from src.models.xgboost_classifier import AttackClassifier
+    model_dir = str(xgboost_dir or XGBOOST_DIR)
+    try:
+        classifier = AttackClassifier.load(model_dir)
+        logger.info(f"XGBoost classifier loaded ({len(classifier.attack_types)} classes)")
+        return classifier
+    except FileNotFoundError as e:
+        logger.warning(f"XGBoost model not found at {model_dir}: {e}")
+        return None
+
+
+def classify_attack(
+    classifier,
+    lstm_model: torch.nn.Module,
+    sequences: np.ndarray,
+    device: torch.device,
+    feature_cols: List[str],
+) -> List[Dict]:
+    """
+    Run XGBoost attack classification on anomalous windows.
+
+    Returns list of dicts with: attack_type, confidence, probabilities
+    """
+    return classifier.classify(lstm_model, sequences, device, feature_cols)
