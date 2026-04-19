@@ -35,7 +35,7 @@ def zapi(method, params, token=None):
     try:
         resp = json.loads(urllib.request.urlopen(req, timeout=15).read())
     except urllib.error.URLError as e:
-        print(f"  [ERROR] API request failed: {e}")
+        print("  [ERROR] API request failed.")
         sys.exit(1)
     if "error" in resp:
         print(f"  [API ERROR] {method}: {resp['error']}")
@@ -43,10 +43,21 @@ def zapi(method, params, token=None):
     return resp["result"]
 
 
-def ok(msg):   print(f"  \033[32m[OK]\033[0m   {msg}")
-def info(msg): print(f"  \033[34m[INFO]\033[0m {msg}")
-def warn(msg): print(f"  \033[33m[WARN]\033[0m {msg}")
-def fail(msg): print(f"  \033[31m[FAIL]\033[0m {msg}"); sys.exit(1)
+def ok(msg):
+    print(f"  \033[32m[OK]\033[0m   {msg}")
+
+
+def info(msg):
+    print(f"  \033[34m[INFO]\033[0m {msg}")
+
+
+def warn(msg):
+    print(f"  \033[33m[WARN]\033[0m {msg}")
+
+
+def fail(msg):
+    print(f"  \033[31m[FAIL]\033[0m {msg}")
+    sys.exit(1)
 
 
 # ── Main ──────────────────────────────────────────────────────────
@@ -60,8 +71,9 @@ def main():
     # 1. Login
     info("Logging into Zabbix API...")
     token = zapi("user.login", {"username": ZABBIX_USER, "password": password})
+    password = None
     if not token:
-        fail("Login failed. Check ZABBIX_USER and provided ZABBIX_PASS.")
+        fail("Login failed. Check username and password.")
     ok("Logged in successfully.")
 
     # 2. Get host group: "Linux servers" or create "AI Monitoring"
