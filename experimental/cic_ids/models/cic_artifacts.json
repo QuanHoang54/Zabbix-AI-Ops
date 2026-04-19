@@ -1,0 +1,271 @@
+{
+  "task": "cic_ids2017_7class_flow_classification",
+  "classes": [
+    "Benign",
+    "Bot",
+    "BruteForce",
+    "DDoS",
+    "PortScan",
+    "WebAttack"
+  ],
+  "n_features": 67,
+  "feature_names": [
+    "Protocol",
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Fwd Packets Length Total",
+    "Bwd Packets Length Total",
+    "Fwd Packet Length Max",
+    "Fwd Packet Length Min",
+    "Fwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Min",
+    "Bwd Packet Length Mean",
+    "Bwd Packet Length Std",
+    "Flow Bytes/s",
+    "Flow Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Flow IAT Min",
+    "Fwd IAT Total",
+    "Fwd IAT Mean",
+    "Fwd IAT Std",
+    "Fwd IAT Max",
+    "Fwd IAT Min",
+    "Bwd IAT Total",
+    "Bwd IAT Mean",
+    "Bwd IAT Std",
+    "Bwd IAT Max",
+    "Bwd IAT Min",
+    "Fwd PSH Flags",
+    "Fwd Header Length",
+    "Bwd Header Length",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Packet Length Min",
+    "Packet Length Max",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "FIN Flag Count",
+    "SYN Flag Count",
+    "RST Flag Count",
+    "PSH Flag Count",
+    "ACK Flag Count",
+    "URG Flag Count",
+    "ECE Flag Count",
+    "Down/Up Ratio",
+    "Avg Packet Size",
+    "Avg Fwd Segment Size",
+    "Avg Bwd Segment Size",
+    "Subflow Fwd Packets",
+    "Subflow Fwd Bytes",
+    "Subflow Bwd Packets",
+    "Subflow Bwd Bytes",
+    "Init Fwd Win Bytes",
+    "Init Bwd Win Bytes",
+    "Fwd Act Data Packets",
+    "Fwd Seg Size Min",
+    "Active Mean",
+    "Active Std",
+    "Active Max",
+    "Active Min",
+    "Idle Mean",
+    "Idle Std",
+    "Idle Max",
+    "Idle Min"
+  ],
+  "benign_ratio": 3.0,
+  "seed": 42,
+  "best_iteration": 299,
+  "training_time_sec": 44.8,
+  "test_accuracy": 0.9989115577380651,
+  "test_mean_confidence": 0.9994941353797913,
+  "test_min_confidence": 0.5017695426940918,
+  "classification_report": {
+    "Benign": {
+      "precision": 0.9997740976940588,
+      "recall": 0.998732792889753,
+      "f1-score": 0.9992531740104555,
+      "support": 57607.0
+    },
+    "Bot": {
+      "precision": 0.76,
+      "recall": 0.9675925925925926,
+      "f1-score": 0.8513238289205702,
+      "support": 216.0
+    },
+    "BruteForce": {
+      "precision": 0.9985454545454545,
+      "recall": 1.0,
+      "f1-score": 0.9992721979621543,
+      "support": 1373.0
+    },
+    "DDoS": {
+      "precision": 0.9997917100604041,
+      "recall": 0.9998958441828976,
+      "f1-score": 0.9998437744102484,
+      "support": 19202.0
+    },
+    "PortScan": {
+      "precision": 0.9965986394557823,
+      "recall": 1.0,
+      "f1-score": 0.9982964224872232,
+      "support": 293.0
+    },
+    "WebAttack": {
+      "precision": 1.0,
+      "recall": 0.9875389408099688,
+      "f1-score": 0.9937304075235109,
+      "support": 321.0
+    },
+    "accuracy": 0.9989115577380651,
+    "macro avg": {
+      "precision": 0.9591183169592833,
+      "recall": 0.9922933617458686,
+      "f1-score": 0.9736199675523604,
+      "support": 79012.0
+    },
+    "weighted avg": {
+      "precision": 0.999090684616172,
+      "recall": 0.9989115577380651,
+      "f1-score": 0.9989666473307672,
+      "support": 79012.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      57534,
+      66,
+      2,
+      4,
+      1,
+      0
+    ],
+    [
+      7,
+      209,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1373,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      19200,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      293,
+      0
+    ],
+    [
+      4,
+      0,
+      0,
+      0,
+      0,
+      317
+    ]
+  ],
+  "top_20_features": [
+    {
+      "name": "Subflow Bwd Packets",
+      "importance": 0.1434333771467209
+    },
+    {
+      "name": "Fwd PSH Flags",
+      "importance": 0.122419074177742
+    },
+    {
+      "name": "PSH Flag Count",
+      "importance": 0.08274155110120773
+    },
+    {
+      "name": "Packet Length Max",
+      "importance": 0.07316301017999649
+    },
+    {
+      "name": "Total Backward Packets",
+      "importance": 0.061974238604307175
+    },
+    {
+      "name": "Packet Length Mean",
+      "importance": 0.0490129292011261
+    },
+    {
+      "name": "Bwd Packet Length Mean",
+      "importance": 0.04726163297891617
+    },
+    {
+      "name": "Bwd Header Length",
+      "importance": 0.04244755581021309
+    },
+    {
+      "name": "SYN Flag Count",
+      "importance": 0.03310283273458481
+    },
+    {
+      "name": "Bwd IAT Min",
+      "importance": 0.03093421645462513
+    },
+    {
+      "name": "Avg Fwd Segment Size",
+      "importance": 0.024506038054823875
+    },
+    {
+      "name": "Fwd Packet Length Mean",
+      "importance": 0.021976152434945107
+    },
+    {
+      "name": "Bwd Packet Length Std",
+      "importance": 0.021819623187184334
+    },
+    {
+      "name": "Bwd Packet Length Max",
+      "importance": 0.02174968272447586
+    },
+    {
+      "name": "Bwd Packet Length Min",
+      "importance": 0.018343085423111916
+    },
+    {
+      "name": "Fwd Act Data Packets",
+      "importance": 0.017085591331124306
+    },
+    {
+      "name": "Fwd Header Length",
+      "importance": 0.013574521988630295
+    },
+    {
+      "name": "Subflow Fwd Packets",
+      "importance": 0.012341033667325974
+    },
+    {
+      "name": "Fwd Seg Size Min",
+      "importance": 0.012264923192560673
+    },
+    {
+      "name": "Fwd IAT Std",
+      "importance": 0.010676356963813305
+    }
+  ]
+}
