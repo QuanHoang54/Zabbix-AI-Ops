@@ -24,6 +24,21 @@ ZABBIX_HOSTNAME = os.getenv('ZABBIX_HOSTNAME', 'Ubuntu-quannh')
 ZABBIX_SENDER_IP = os.getenv('ZABBIX_SENDER_IP', '192.168.8.147')
 ZABBIX_SENDER_PORT = int(os.getenv('ZABBIX_SENDER_PORT', '10051'))
 
+# ── Multi-client host list ───────────────────────────────────────────
+# Comma-separated list of Zabbix hostnames to predict on.
+# If empty, falls back to single-host ZABBIX_HOSTNAME.
+def _parse_hostnames() -> list:
+    raw = os.getenv('ZABBIX_HOSTNAMES', '').strip()
+    if raw:
+        return [h.strip() for h in raw.split(',') if h.strip()]
+    return [ZABBIX_HOSTNAME]
+
+ZABBIX_HOSTNAMES = _parse_hostnames()
+
+# Max parallel host workers (live prediction loop)
+_hw = os.getenv('HOST_WORKERS', '').strip()
+HOST_WORKERS = int(_hw) if _hw else min(8, max(1, len(ZABBIX_HOSTNAMES)))
+
 # ── Trapper item keys (AI results pushed back to Zabbix) ──────────
 TRAPPER_KEYS = {
     'anomaly_score': os.getenv('TRAPPER_KEY_SCORE', 'ai.anomaly.score'),
@@ -91,10 +106,13 @@ def get_config_summary() -> str:
     """Return a formatted summary of current configuration."""
     email_status = 'ON' if ALERT_EMAIL_ENABLED else 'OFF'
     email_info = f" → {len(ALERT_RECIPIENTS)} recipient(s)" if ALERT_EMAIL_ENABLED else ""
+    hosts_str = ', '.join(ZABBIX_HOSTNAMES) if len(ZABBIX_HOSTNAMES) <= 4 else \
+        f"{', '.join(ZABBIX_HOSTNAMES[:3])}, … (+{len(ZABBIX_HOSTNAMES)-3} more)"
     return (
         f"  Server:    {ZABBIX_SERVER_URL}\n"
-        f"  Hostname:  {ZABBIX_HOSTNAME}\n"
+        f"  Hosts:     [{len(ZABBIX_HOSTNAMES)}] {hosts_str}\n"
         f"  Sender:    {ZABBIX_SENDER_IP}:{ZABBIX_SENDER_PORT}\n"
+        f"  Workers:   {HOST_WORKERS}\n"
         f"  Model:     {MODEL_PATH}\n"
         f"  Pipeline:  {PIPELINE_PATH}\n"
         f"  Artifacts: {ARTIFACTS_PATH}\n"

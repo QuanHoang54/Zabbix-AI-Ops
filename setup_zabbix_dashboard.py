@@ -184,16 +184,19 @@ class ZabbixSetup:
 
     # ── Create Dashboard ──────────────────────────────────────────
 
-    def create_dashboard(self, hostname):
+    def create_dashboard(self, hostname, dashboard_name=None):
+        """Create per-host AI dashboard. ``dashboard_name`` defaults to global ``DASHBOARD_NAME``."""
+        dash_name = dashboard_name or DASHBOARD_NAME
         print(f"\n{'='*60}")
-        print(f"  Creating Dashboard: '{DASHBOARD_NAME}'")
+        print(f"  Creating Dashboard: '{dash_name}'")
         print(f"{'='*60}")
 
-        # Check if dashboard already exists
+        # Check if dashboard already exists (exact-name match to avoid collisions)
         existing = self._call('dashboard.get', {
-            'output': ['dashboardid'],
-            'search': {'name': DASHBOARD_NAME},
+            'output': ['dashboardid', 'name'],
+            'search': {'name': dash_name}, 'searchByAny': False,
         })
+        existing = [d for d in existing if d['name'] == dash_name]
         if existing:
             print(f"  Dashboard already exists (id={existing[0]['dashboardid']}). Skipping.")
             print(f"  Use --cleanup first to recreate.")
@@ -309,7 +312,7 @@ class ZabbixSetup:
         # Create the dashboard
         try:
             result = self._call('dashboard.create', {
-                'name': DASHBOARD_NAME,
+                'name': dash_name,
                 'display_period': 60,
                 'auto_start': 1,
                 'pages': [{
@@ -340,7 +343,7 @@ class ZabbixSetup:
                         ],
                     })
                 result = self._call('dashboard.create', {
-                    'name': DASHBOARD_NAME,
+                    'name': dash_name,
                     'display_period': 60,
                     'auto_start': 1,
                     'pages': [{'name': 'AI Anomaly Detection', 'widgets': widgets}],
@@ -353,16 +356,18 @@ class ZabbixSetup:
 
     # ── Cleanup ───────────────────────────────────────────────────
 
-    def cleanup(self, hostname):
+    def cleanup(self, hostname, dashboard_name=None):
+        dash_name = dashboard_name or DASHBOARD_NAME
         print(f"\n{'='*60}")
-        print(f"  Cleanup: Removing AI dashboard, triggers, items")
+        print(f"  Cleanup: Removing AI dashboard, triggers, items for '{hostname}'")
         print(f"{'='*60}")
 
-        # Delete dashboard
+        # Delete dashboard (exact name match)
         dashboards = self._call('dashboard.get', {
             'output': ['dashboardid', 'name'],
-            'search': {'name': DASHBOARD_NAME},
+            'search': {'name': dash_name}, 'searchByAny': False,
         })
+        dashboards = [d for d in dashboards if d['name'] == dash_name]
         for d in dashboards:
             self._call('dashboard.delete', [d['dashboardid']])
             print(f"  [DEL] Dashboard: {d['name']} (id={d['dashboardid']})")

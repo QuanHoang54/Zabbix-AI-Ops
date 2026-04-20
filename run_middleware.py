@@ -79,6 +79,14 @@ Examples:
              '6 = Memory leak, 7 = Fork bomb, 8 = Disk failure',
     )
     parser.add_argument(
+        '--hosts', type=str, default=None,
+        help='Comma-separated host list (overrides ZABBIX_HOSTNAMES)',
+    )
+    parser.add_argument(
+        '--skip-precheck', action='store_true',
+        help='Skip the prerequisite check before --live (default: run it)',
+    )
+    parser.add_argument(
         '--config', action='store_true',
         help='Print current configuration and exit',
     )
@@ -89,6 +97,23 @@ Examples:
         print(get_config_summary())
         return 0
 
+    hosts = (
+        [h.strip() for h in args.hosts.split(',') if h.strip()]
+        if args.hosts else None
+    )
+
+    # ── Pre-live prerequisite check (live mode only) ───────────────
+    if args.live and not args.skip_precheck:
+        from precheck_clients import run_precheck
+        from src.middleware.config import ZABBIX_HOSTNAMES as _CFG_HOSTS
+        check_hosts = hosts or list(_CFG_HOSTS)
+        print("\n[precheck] Verifying client prerequisites before going live…\n")
+        rc = run_precheck(check_hosts)
+        if rc != 0:
+            print("\n[precheck] FAILED. Aborting live run. "
+                  "Fix issues or pass --skip-precheck to bypass.")
+            return rc
+
     run_loop(
         interval=args.interval,
         max_iter=args.max_iter,
@@ -96,6 +121,7 @@ Examples:
         send=args.send,
         debug_data=args.debug_data,
         demo_scenario=args.scenario,
+        hostnames=hosts,
     )
     return 0
 

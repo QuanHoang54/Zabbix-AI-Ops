@@ -3,8 +3,9 @@ Alert formatting and Zabbix sender integration with cooldown.
 """
 
 import json
+import threading
 from datetime import datetime
-from typing import Dict
+from typing import Dict, Tuple
 
 from src.middleware.config import SEVERITY_MAP, COOLDOWN_SECONDS, TRAPPER_KEYS
 
@@ -16,13 +17,16 @@ sys.path.insert(0, os.path.abspath(_SRC_DIR))
 from utils.zabbix_api import send_to_zabbix_batch
 
 
-# ── Cooldown state ──────────────────────────────────────────────────
-_last_alert: Dict[str, datetime] = {}
+# ── Per-host cooldown state (thread-safe) ────────────────────
+# Key: (hostname, severity); Value: last alert datetime
+_last_alert: Dict[Tuple[str, str], datetime] = {}
+_lock = threading.Lock()
 
 
 def reset_cooldown():
     """Reset all cooldown timers (useful for testing)."""
-    _last_alert.clear()
+    with _lock:
+        _last_alert.clear()
 
 
 def send_alert(
@@ -54,12 +58,17 @@ def send_alert(
     sev = prediction['severity']
     now = datetime.now()
 
-    # Check cooldown
-    if sev in _last_alert:
-        elapsed = (now - _last_alert[sev]).total_seconds()
-        if elapsed < COOLDOWN_SECONDS:
-            return {'success': False, 'message': f'Cooldown active ({sev}, {COOLDOWN_SECONDS - elapsed:.0f}s left)'}
-    _last_alert[sev] = now
+    # Per-host, per-severity cooldown (thread-safe)
+    cooldown_key = (hostname, sev)
+    with _lock:
+        if cooldown_key in _last_alert:
+            elapsed = (now - _last_alert[cooldown_key]).total_seconds()
+            if elapsed < COOLDOWN_SECONDS:
+                return {
+                    'success': False,
+                    'message': f'Cooldown active ({hostname}/{sev}, {COOLDOWN_SECONDS - elapsed:.0f}s left)',
+                }
+        _last_alert[cooldown_key] = now
 
     sev_info = SEVERITY_MAP.get(sev, SEVERITY_MAP['Normal'])
     # Use Zabbix-native severity code (0/2/4/5) for trapper item,
