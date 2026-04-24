@@ -1,0 +1,34 @@
+2026-04-25 00:45:17 ======================================================================
+2026-04-25 00:45:17   ZabbixAIOps — Pre-Live Prerequisite Report
+2026-04-25 00:45:17 ======================================================================
+2026-04-25 00:45:17   Server:  http://192.168.10.10/zabbix
+2026-04-25 00:45:17   Hosts:   [2] Ubuntu-quannh, Ubuntu-quannh4
+2026-04-25 00:45:17   Window:  last 10 minute(s) for data freshness
+2026-04-25 00:45:17   Report:  /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/logs/precheck_report_20260425_004517.log
+2026-04-25 00:45:17 ======================================================================
+2026-04-25 00:45:17 
+── Ubuntu-quannh ─────────────────────────────────────────────────────
+2026-04-25 00:45:17   [HOST   ] PASS — host 'Ubuntu-quannh' (id=10644) monitored
+2026-04-25 00:45:17   [RAW    ] PASS — all 24 monitored items present
+2026-04-25 00:45:17   [DATA   ] FAIL — 4 item(s) have no data: apache.sqli.count, apache.5xx.count, apache.4xx.count
+2026-04-25 00:45:17   [TRAPPER] PASS — all 6 AI trapper items present
+2026-04-25 00:45:17 
+── Ubuntu-quannh4 ────────────────────────────────────────────────────
+2026-04-25 00:45:18   [HOST   ] PASS — host 'Ubuntu-quannh4' (id=10648) monitored
+2026-04-25 00:45:18   [RAW    ] PASS — all 24 monitored items present
+2026-04-25 00:45:18   [DATA   ] FAIL — 1 item(s) have no data: log.count[/var/log/auth.log,"Failed password",60]
+2026-04-25 00:45:18   [TRAPPER] PASS — all 6 AI trapper items present
+2026-04-25 00:45:18 
+======================================================================
+2026-04-25 00:45:18   SUMMARY
+2026-04-25 00:45:18 ======================================================================
+2026-04-25 00:45:18   Host                     |  HOST   |   RAW   |  DATA   | TRAPPER | RESULT
+2026-04-25 00:45:18   -------------------------------------------------------------------------
+2026-04-25 00:45:18   Ubuntu-quannh            |  PASS   |  PASS   |  FAIL   |  PASS   | NOT READY
+2026-04-25 00:45:18   Ubuntu-quannh4           |  PASS   |  PASS   |  FAIL   |  PASS   | NOT READY
+2026-04-25 00:45:18   -------------------------------------------------------------------------
+2026-04-25 00:45:18   TOTAL: 0/2 host(s) ready
+2026-04-25 00:45:18 ======================================================================
+2026-04-25 00:45:18 
+✗  Some hosts are NOT READY. Fix issues above, then re-run this check.
+2026-04-25 00:45:18    See full report: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/logs/precheck_report_20260425_004517.log

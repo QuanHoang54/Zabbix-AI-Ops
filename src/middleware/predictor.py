@@ -48,6 +48,20 @@ def load_artifacts(artifacts_path=None) -> Dict:
         logger.info("Using legacy thresholds (idle-only): warning=%.4f high=%.4f disaster=%.4f",
                     thresholds['warning'], thresholds['high'], thresholds['disaster'])
 
+    # Optional env overrides (Tier-1 mitigation for too-sensitive defaults).
+    # Set ANOMALY_THRESHOLD_WARNING / _HIGH / _DISASTER in .env to override.
+    import os as _os
+    for _key, _env in (('warning', 'ANOMALY_THRESHOLD_WARNING'),
+                       ('high',    'ANOMALY_THRESHOLD_HIGH'),
+                       ('disaster','ANOMALY_THRESHOLD_DISASTER')):
+        _val = _os.getenv(_env, '').strip()
+        if _val:
+            try:
+                thresholds[_key] = float(_val)
+                logger.info("Threshold override %s = %.4f (from %s)", _key, thresholds[_key], _env)
+            except ValueError:
+                logger.warning("Invalid %s=%r (ignored)", _env, _val)
+
     return {
         'hyperparameters': hp,
         'feature_cols': artifacts['feature_cols'],
@@ -122,7 +136,12 @@ def preprocess(df_api, scaler, feature_cols: List[str], window_size: int):
             (df['swap_used_bytes'] / df['swap_total_bytes']) * 100, 0
         )
 
-    df[feature_cols] = df[feature_cols].ffill().bfill()
+    # Add any feature columns that the host doesn't expose (e.g. Apache log
+    # features on a non-web host) as zero so the LSTM still gets a full vector.
+    for col in feature_cols:
+        if col not in df.columns:
+            df[col] = 0.0
+    df[feature_cols] = df[feature_cols].ffill().bfill().fillna(0.0)
     scaled = scaler.transform(df[feature_cols].values)
     seqs = [scaled[i:i + window_size] for i in range(len(scaled) - window_size + 1)]
     return np.array(seqs), df
@@ -222,6 +241,45 @@ class SeveritySmoother:
     def reset(self):
         """Clear history (e.g. on scenario change)."""
         self._history.clear()
+
+
+# ══════════════════════════════════════════════════════════════════
+# Per-feature reconstruction-error attribution (alert explainability)
+# ══════════════════════════════════════════════════════════════════
+
+def compute_feature_attribution(
+    model: torch.nn.Module,
+    sequence: np.ndarray,
+    device: torch.device,
+    feature_cols: List[str],
+    top_k: int = 3,
+) -> List[Dict]:
+    """Run a single forward pass and return the top-k features that
+    contributed most to the reconstruction error.
+
+    Cheap (one tensor copy + forward), called only when a smoothed
+    alert fires so the cost is negligible.
+
+    Returns a list like:
+      [{"feature": "proc_num", "error": 12.34, "share": 0.44}, ...]
+    """
+    if sequence.ndim == 2:
+        sequence = sequence[None, ...]
+    model.eval()
+    t = torch.FloatTensor(sequence).to(device)
+    with torch.no_grad():
+        recon = model(t)
+        per_feat = ((t - recon) ** 2).mean(dim=1).cpu().numpy()[0]  # (n_features,)
+    total = float(per_feat.sum()) or 1.0
+    order = np.argsort(per_feat)[::-1][:top_k]
+    return [
+        {
+            'feature': feature_cols[i] if i < len(feature_cols) else f'f{i}',
+            'error': float(per_feat[i]),
+            'share': float(per_feat[i] / total),
+        }
+        for i in order
+    ]
 
 
 # ══════════════════════════════════════════════════════════════════

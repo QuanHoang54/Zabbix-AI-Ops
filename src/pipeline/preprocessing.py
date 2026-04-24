@@ -44,15 +44,18 @@ ZABBIX_COLUMN_MAP = {
     'net.tcp.count[,TIME_WAIT]':                            'tcp_time_wait',
     'proc.num[]':                                           'proc_num',
     'system.cpu.switches':                                  'ctx_switches',
-    'log.count[/var/log/auth.log,"Failed password",60]':    'auth_fail_count',
+    # Universal passive UserParameter (works for both DMZ-firewalled and
+    # in-network hosts). Replaces active log.count[/var/log/auth.log,...].
+    'auth.fail.count':                                       'auth_fail_count',
     # ── 4 features added for SQL Injection detection (Apache log) ──
-    # Vhost log path is used because the demo target serves /index.php from a
-    # vhost (see demo_attack docs).  setup_apache_log_items.py creates the
-    # matching Zabbix agent items on the host.
-    'log.count[/var/log/apache2/other_vhosts_access.log,"(?i)(union|select|0x|--|/\\*|xp_|sleep\\(|benchmark\\(|or 1=1|%27|%22)",60,,skip,,]': 'http_sqli_pattern_count',
-    'log.count[/var/log/apache2/other_vhosts_access.log,"\\" 5[0-9]{2} ",60,,skip,,]':                                                          'http_5xx_count',
-    'log.count[/var/log/apache2/other_vhosts_access.log,"\\" 4[0-9]{2} ",60,,skip,,]':                                                          'http_4xx_count',
-    'log.count[/var/log/apache2/other_vhosts_access.log,,60,,skip,,]':                                                                          'http_req_rate',
+    # log.count[] requires the agent's active mode, which is blocked by the
+    # DMZ firewall on our test target. We use passive UserParameters that
+    # invoke /usr/local/bin/apache_log_count.py instead. The column names
+    # are unchanged so the LSTM/XGBoost models work without retraining.
+    'apache.sqli.count': 'http_sqli_pattern_count',
+    'apache.5xx.count':  'http_5xx_count',
+    'apache.4xx.count':  'http_4xx_count',
+    'apache.req.rate':   'http_req_rate',
 }
 
 # ── Default feature columns for ML ──────────────────────────────────

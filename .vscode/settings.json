@@ -1,0 +1,97 @@
+{
+  // ------------------------------
+  // VS Code Low-RAM Workspace Profile
+  // ------------------------------
+
+  // Keep analysis and diagnostics focused on opened files only.
+  "python.analysis.diagnosticMode": "openFilesOnly",
+  "python.analysis.indexing": false,
+  "python.analysis.autoImportCompletions": false,
+  "python.analysis.inlayHints.variableTypes": false,
+  "python.analysis.inlayHints.functionReturnTypes": false,
+  "python.analysis.inlayHints.callArgumentNames": "off",
+  "python.analysis.memory.keepLibraryAst": false,
+  "python.analysis.useLibraryCodeForTypes": false,
+  "python.analysis.typeCheckingMode": "basic",
+  "python.experiments.enabled": false,
+
+  // Reduce editor rendering overhead.
+  "editor.minimap.enabled": false,
+  "editor.codeLens": false,
+  "editor.inlineSuggest.enabled": false,
+  "editor.guides.indentation": false,
+  "editor.guides.highlightActiveIndentation": false,
+  "editor.occurrencesHighlight": "off",
+  "editor.selectionHighlight": false,
+  "editor.semanticHighlighting.enabled": false,
+  "editor.inlayHints.enabled": "off",
+  "editor.stickyScroll.enabled": false,
+  "breadcrumbs.enabled": false,
+  "scm.diffDecorations": "none",
+  "problems.decorations.enabled": false,
+
+  // Keep Explorer and Search from walking large folders.
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/.git/**": true,
+    "**/.hg/store/**": true,
+    "**/.svn/**": true,
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/.pytest_cache/**": true,
+    "**/.mypy_cache/**": true,
+    "**/.ruff_cache/**": true,
+    "**/.tox/**": true,
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/build/**": true,
+    "**/logs/**": true,
+    "**/models/**": true,
+    "**/Users/**": true
+  },
+  "search.exclude": {
+    "**/.git": true,
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/.ruff_cache": true,
+    "**/.tox": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/logs": true,
+    "**/models": true,
+    "**/Users": true
+  },
+
+  // Lower background activity.
+  "git.autofetch": false,
+  "git.autorefresh": false,
+  "extensions.autoCheckUpdates": false,
+  "extensions.autoUpdate": false,
+  "workbench.enableExperiments": false,
+  "telemetry.telemetryLevel": "off",
+  "update.mode": "manual",
+
+  // Save memory in terminals and notebooks if you do not need them.
+  "terminal.integrated.enablePersistentSessions": false,
+  "notebook.output.textLineLimit": 200,
+
+  // Make large-file behavior safer for low-memory machines.
+  "files.maxMemoryForLargeFilesMB": 64,
+
+  // ------------------------------
+  // Optional aggressive settings (uncomment when needed)
+  // ------------------------------
+  // "python.analysis.typeCheckingMode": "off",
+  // "python.analysis.diagnosticSeverityOverrides": {
+  //   "reportGeneralTypeIssues": "none"
+  // },
+  // "editor.wordBasedSuggestions": "off",
+  // "workbench.tree.enableStickyScroll": false,
+  // "search.followSymlinks": false,
+  // "files.simpleDialog.enable": true,
+  // "security.workspace.trust.untrustedFiles": "open"
+}

@@ -151,17 +151,21 @@ def _create_items(setup: ZabbixSetup, hostname: str, dry_run: bool) -> None:
             print(f"  [SKIP] {it['name']}")
             skipped += 1
             continue
+        # log.count[] is only supported by the Zabbix agent ACTIVE check
+        # (type=7).  Passive (type=0) returns NOTSUPPORTED.
+        # The host's zabbix-agent2 must have ServerActive=<server_ip>.
         setup._call('item.create', {
             'name': it['name'],
             'key_': it['key'],
             'hostid': host_id,
-            'type': 0,                 # 0 = Zabbix agent (passive)
+            'type': 7,                 # 7 = Zabbix agent (ACTIVE)
             'value_type': it['value_type'],
             'delay': UPDATE_INTERVAL,
             'history': HISTORY,
             'trends': TRENDS,
             'description': it['description'],
-            # Default interface (the Zabbix agent on the host)
+            # Active checks don't strictly need an interface but Zabbix 6.x
+            # requires the field; pass the agent interface id.
             'interfaceid': _default_iface_id(setup, host_id),
         })
         print(f"  [OK]   {it['name']}")

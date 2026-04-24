@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 # Zabbix Item Keys used by the AI pipeline
 # ══════════════════════════════════════════════════════════════════════
 ZABBIX_MONITOR_ITEM_KEYS = [
+    # ── 14 base metrics (CPU/mem/disk/net) ────────────────────────
     'system.cpu.util[,user]',
     'system.cpu.util[,system]',
     'system.cpu.util[,iowait]',
@@ -38,6 +39,24 @@ ZABBIX_MONITOR_ITEM_KEYS = [
     'vfs.dev.write.rate[sda]',
     'net.if.in["ens33"]',
     'net.if.out["ens33"]',
+    # ── 6 features added for DDoS / brute_force detection ─────────
+    'net.tcp.count[,ESTABLISHED]',
+    'net.tcp.count[,SYN_RECV]',
+    'net.tcp.count[,TIME_WAIT]',
+    'proc.num[]',
+    'system.cpu.switches',
+    # Universal passive UserParameter for SSH brute-force counter (works in
+    # both flat-network and DMZ-firewalled topologies).
+    'auth.fail.count',
+    # ── 4 features added for SQL Injection detection (passive UserParameters) ─
+    # See setup_apache_log_items.py and /usr/local/bin/apache_log_count.py on
+    # the target host. UserParameters work through the standard passive
+    # 10050 channel (no outbound active push required), which is critical
+    # for hosts behind a DMZ firewall that blocks port 10051 outbound.
+    'apache.sqli.count',
+    'apache.5xx.count',
+    'apache.4xx.count',
+    'apache.req.rate',
 ]
 
 
