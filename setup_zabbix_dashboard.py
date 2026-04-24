@@ -79,7 +79,7 @@ class ZabbixSetup:
             'params': params or {},
             'id': self._rid,
         }
-        if self.auth and method != 'user.login':
+        if self.auth and method not in ('user.login', 'apiinfo.version'):
             payload['auth'] = self.auth
         r = requests.post(self.api_url, json=payload,
                           headers={'Content-Type': 'application/json-rpc'}, timeout=30)
@@ -213,7 +213,7 @@ class ZabbixSetup:
             return items[key]['itemid'] if key in items else None
 
         # Build widget list
-        # Zabbix dashboard grid: 72 columns wide, rows are 70px each
+        # Zabbix dashboard grid: 24 columns wide, rows are 70px each
         widgets = []
 
         # Row 1: Status bar — 3 widgets across
@@ -223,7 +223,7 @@ class ZabbixSetup:
             widgets.append({
                 'type': 'item',
                 'name': 'Current Severity',
-                'x': 0, 'y': 0, 'width': 24, 'height': 4,
+                'x': 0, 'y': 0, 'width': 8, 'height': 4,
                 'fields': [
                     {'type': 0, 'name': 'itemid', 'value': sev_id},
                     {'type': 0, 'name': 'show', 'value': '1'},     # show description
@@ -238,7 +238,7 @@ class ZabbixSetup:
             widgets.append({
                 'type': 'item',
                 'name': 'Detected Attack',
-                'x': 24, 'y': 0, 'width': 24, 'height': 4,
+                'x': 8, 'y': 0, 'width': 8, 'height': 4,
                 'fields': [
                     {'type': 0, 'name': 'itemid', 'value': atk_id},
                     {'type': 0, 'name': 'show', 'value': '1'},
@@ -253,7 +253,7 @@ class ZabbixSetup:
             widgets.append({
                 'type': 'gauge',
                 'name': 'Attack Confidence',
-                'x': 48, 'y': 0, 'width': 24, 'height': 4,
+                'x': 16, 'y': 0, 'width': 8, 'height': 4,
                 'fields': [
                     {'type': 0, 'name': 'itemid', 'value': conf_id},
                     {'type': 1, 'name': 'min', 'value': '0'},
@@ -267,7 +267,7 @@ class ZabbixSetup:
             widgets.append({
                 'type': 'svggraph',
                 'name': 'AI Anomaly Score',
-                'x': 0, 'y': 4, 'width': 72, 'height': 5,
+                'x': 0, 'y': 4, 'width': 24, 'height': 5,
                 'fields': [
                     {'type': 0, 'name': 'ds.0.itemids', 'value': score_id},
                     {'type': 1, 'name': 'ds.0.hosts.0', 'value': hostname},
@@ -284,7 +284,7 @@ class ZabbixSetup:
             widgets.append({
                 'type': 'svggraph',
                 'name': 'Severity Code Over Time',
-                'x': 0, 'y': 9, 'width': 72, 'height': 4,
+                'x': 0, 'y': 9, 'width': 24, 'height': 4,
                 'fields': [
                     {'type': 0, 'name': 'ds.0.itemids', 'value': scode_id},
                     {'type': 1, 'name': 'ds.0.hosts.0', 'value': hostname},
@@ -301,7 +301,7 @@ class ZabbixSetup:
             widgets.append({
                 'type': 'plaintext',
                 'name': 'AI Detection Details (JSON)',
-                'x': 0, 'y': 13, 'width': 72, 'height': 5,
+                'x': 0, 'y': 13, 'width': 24, 'height': 5,
                 'fields': [
                     {'type': 0, 'name': 'itemids', 'value': det_id},
                     {'type': 0, 'name': 'show_lines', 'value': '20'},
@@ -334,7 +334,7 @@ class ZabbixSetup:
                     widgets.insert(2, {
                         'type': 'item',
                         'name': 'Attack Confidence',
-                        'x': 48, 'y': 0, 'width': 24, 'height': 4,
+                        'x': 16, 'y': 0, 'width': 8, 'height': 4,
                         'fields': [
                             {'type': 0, 'name': 'itemid', 'value': conf_id},
                             {'type': 0, 'name': 'show', 'value': '1'},

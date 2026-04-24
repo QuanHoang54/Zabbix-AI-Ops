@@ -91,12 +91,12 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
         latest['attack_confidence'] = 1.0
         latest['probabilities'] = {}
 
-    send_msg = 'OK (no alert)'
-    if latest['is_anomaly']:
-        result = send_alert(prediction=latest, source=source, hostname=hostname,
-                            sender_ip=ZABBIX_SENDER_IP, sender_port=ZABBIX_SENDER_PORT,
-                            dry_run=dry_run)
-        send_msg = result['message']
+    # Always push trapper data so dashboards reflect current state (incl. Normal
+    # heartbeats). send_alert() throttles non-Normal severities via cooldown.
+    result = send_alert(prediction=latest, source=source, hostname=hostname,
+                        sender_ip=ZABBIX_SENDER_IP, sender_port=ZABBIX_SENDER_PORT,
+                        dry_run=dry_run)
+    send_msg = result['message']
 
     email_msg = None
     if host_state.notifier is not None:

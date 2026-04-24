@@ -58,17 +58,20 @@ def send_alert(
     sev = prediction['severity']
     now = datetime.now()
 
-    # Per-host, per-severity cooldown (thread-safe)
+    # Per-host, per-severity cooldown (thread-safe).
+    # Normal heartbeats are always sent so the dashboard stays current;
+    # only Warning/High/Disaster pushes are throttled to avoid alert flooding.
     cooldown_key = (hostname, sev)
-    with _lock:
-        if cooldown_key in _last_alert:
-            elapsed = (now - _last_alert[cooldown_key]).total_seconds()
-            if elapsed < COOLDOWN_SECONDS:
-                return {
-                    'success': False,
-                    'message': f'Cooldown active ({hostname}/{sev}, {COOLDOWN_SECONDS - elapsed:.0f}s left)',
-                }
-        _last_alert[cooldown_key] = now
+    if sev != 'Normal':
+        with _lock:
+            if cooldown_key in _last_alert:
+                elapsed = (now - _last_alert[cooldown_key]).total_seconds()
+                if elapsed < COOLDOWN_SECONDS:
+                    return {
+                        'success': False,
+                        'message': f'Cooldown active ({hostname}/{sev}, {COOLDOWN_SECONDS - elapsed:.0f}s left)',
+                    }
+            _last_alert[cooldown_key] = now
 
     sev_info = SEVERITY_MAP.get(sev, SEVERITY_MAP['Normal'])
     # Use Zabbix-native severity code (0/2/4/5) for trapper item,
