@@ -1,8 +1,8 @@
 {
-  "n_features": 17,
+  "n_features": 21,
   "window_size": 10,
   "latent_dim": 32,
-  "xgb_input_features": 100,
+  "xgb_input_features": 116,
   "feature_names": [
     "latent_0",
     "latent_1",
@@ -53,6 +53,10 @@
     "err_proc_num",
     "err_ctx_switches",
     "err_auth_fail_count",
+    "err_http_sqli_pattern_count",
+    "err_http_5xx_count",
+    "err_http_4xx_count",
+    "err_http_req_rate",
     "mean_cpu_user_pct",
     "mean_cpu_system_pct",
     "mean_cpu_iowait_pct",
@@ -70,6 +74,10 @@
     "mean_proc_num",
     "mean_ctx_switches",
     "mean_auth_fail_count",
+    "mean_http_sqli_pattern_count",
+    "mean_http_5xx_count",
+    "mean_http_4xx_count",
+    "mean_http_req_rate",
     "std_cpu_user_pct",
     "std_cpu_system_pct",
     "std_cpu_iowait_pct",
@@ -87,6 +95,10 @@
     "std_proc_num",
     "std_ctx_switches",
     "std_auth_fail_count",
+    "std_http_sqli_pattern_count",
+    "std_http_5xx_count",
+    "std_http_4xx_count",
+    "std_http_req_rate",
     "max_cpu_user_pct",
     "max_cpu_system_pct",
     "max_cpu_iowait_pct",
@@ -103,7 +115,11 @@
     "max_tcp_time_wait",
     "max_proc_num",
     "max_ctx_switches",
-    "max_auth_fail_count"
+    "max_auth_fail_count",
+    "max_http_sqli_pattern_count",
+    "max_http_5xx_count",
+    "max_http_4xx_count",
+    "max_http_req_rate"
   ],
   "attack_types": [
     "normal",
@@ -115,14 +131,15 @@
     "fork_bomb",
     "brute_force",
     "disk_failure",
-    "heavy_transfer"
+    "heavy_transfer",
+    "sql_injection"
   ],
   "samples_per_class": 1500,
   "test_accuracy": 1.0,
-  "test_min_confidence": 0.1962304711341858,
-  "test_mean_confidence": 0.9984626770019531,
-  "best_iteration": 258,
-  "training_time_sec": 10.6,
+  "test_min_confidence": 0.4072125554084778,
+  "test_mean_confidence": 0.9978546500205994,
+  "best_iteration": 219,
+  "training_time_sec": 11.6,
   "classification_report": {
     "normal": {
       "precision": 1.0,
@@ -184,37 +201,43 @@
       "f1-score": 1.0,
       "support": 225.0
     },
+    "sql_injection": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 225.0
+    },
     "accuracy": 1.0,
     "macro avg": {
       "precision": 1.0,
       "recall": 1.0,
       "f1-score": 1.0,
-      "support": 2250.0
+      "support": 2475.0
     },
     "weighted avg": {
       "precision": 1.0,
       "recall": 1.0,
       "f1-score": 1.0,
-      "support": 2250.0
+      "support": 2475.0
     }
   },
   "multi_seed_robustness": [
     {
       "seed": 101,
       "accuracy": 1.0,
-      "mean_conf": 0.9988455176353455,
+      "mean_conf": 0.9978489279747009,
       "n_wrong": 0
     },
     {
       "seed": 202,
       "accuracy": 1.0,
-      "mean_conf": 0.9987960457801819,
+      "mean_conf": 0.9983875155448914,
       "n_wrong": 0
     },
     {
       "seed": 303,
       "accuracy": 1.0,
-      "mean_conf": 0.998697817325592,
+      "mean_conf": 0.9987829923629761,
       "n_wrong": 0
     }
   ],

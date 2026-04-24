@@ -139,7 +139,17 @@ def main():
     pctl_values = {f"p{p}": float(np.percentile(errors, p)) for p in percentiles}
 
     # Save
+    # The middleware's predictor.load_artifacts expects a unified schema with
+    # `hyperparameters`, `feature_cols`, and `calibration` blocks (matching
+    # the legacy notebook-trained `calibrated_artifacts.json`).  Embed the
+    # same fields here so the v2 file can be used as a drop-in replacement.
+    calibration_block = {
+        'warning': warn_thresh,
+        'high': high_thresh,
+        'disaster': disaster_thresh,
+    }
     calibration = {
+        # ── New v2-only telemetry ──
         'n_features': N_FEATURES,
         'window_size': WINDOW_SIZE,
         'n_sequences': len(sequences),
@@ -148,17 +158,30 @@ def main():
         'error_std': float(errors.std()),
         'error_median': float(np.median(errors)),
         'error_max': float(errors.max()),
-        'thresholds': {
-            'warning': warn_thresh,
-            'high': high_thresh,
-            'disaster': disaster_thresh,
-        },
+        'thresholds': calibration_block,
         'percentiles': pctl_values,
         'threshold_config': {
             'warning_percentile': WARN_PCTL,
             'high_percentile': HIGH_PCTL,
             'disaster_percentile': DISASTER_PCTL,
         },
+
+        # ── Schema fields consumed by src.middleware.predictor ──
+        'hyperparameters': {
+            'n_features': N_FEATURES,
+            'window_size': WINDOW_SIZE,
+            'latent_dim': LATENT_DIM,
+            'encoder_units': [64, 32],
+            'decoder_units': [32, 64],
+            'dropout_rate': 0.2,
+        },
+        'feature_cols': list(DEFAULT_FEATURE_COLS),
+        # The middleware reads `calibration` first (preferred), then falls
+        # back to legacy `threshold_p95` etc. if missing.
+        'calibration': calibration_block,
+        'threshold_p95': warn_thresh,
+        'threshold_p99': high_thresh,
+        'threshold_mean_3std': disaster_thresh,
     }
 
     out_path = MODEL_DIR / 'calibrated_artifacts_v2.json'

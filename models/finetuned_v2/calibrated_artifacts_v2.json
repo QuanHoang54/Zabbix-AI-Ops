@@ -1,30 +1,75 @@
 {
-  "n_features": 17,
+  "n_features": 21,
   "window_size": 10,
   "n_sequences": 93419,
   "n_csv_files": 9,
-  "error_mean": 0.10234867036342621,
-  "error_std": 1.7856618165969849,
-  "error_median": 0.02352292276918888,
-  "error_max": 181.33563232421875,
+  "error_mean": 0.15666504204273224,
+  "error_std": 1.589003086090088,
+  "error_median": 0.05911125987768173,
+  "error_max": 158.72808837890625,
   "thresholds": {
-    "warning": 0.24637310206890106,
-    "high": 0.9288657307624817,
-    "disaster": 5.1573896408081055
+    "warning": 0.4501279890537262,
+    "high": 1.0849570035934448,
+    "disaster": 5.2955121994018555
   },
   "percentiles": {
-    "p50": 0.02352292276918888,
-    "p75": 0.051524944603443146,
-    "p90": 0.12825508415699005,
-    "p95": 0.24637310206890106,
-    "p97": 0.4017685651779175,
-    "p99": 0.9288657307624817,
-    "p99.5": 1.530834436416626,
-    "p99.9": 5.1573896408081055
+    "p50": 0.05911125987768173,
+    "p75": 0.12114843726158142,
+    "p90": 0.27306002378463745,
+    "p95": 0.4501279890537262,
+    "p97": 0.6236655116081238,
+    "p99": 1.0849570035934448,
+    "p99.5": 1.6368564367294312,
+    "p99.9": 5.2955121994018555
   },
   "threshold_config": {
     "warning_percentile": 95.0,
     "high_percentile": 99.0,
     "disaster_percentile": 99.9
-  }
+  },
+  "hyperparameters": {
+    "n_features": 21,
+    "window_size": 10,
+    "latent_dim": 32,
+    "encoder_units": [
+      64,
+      32
+    ],
+    "decoder_units": [
+      32,
+      64
+    ],
+    "dropout_rate": 0.2
+  },
+  "feature_cols": [
+    "cpu_user_pct",
+    "cpu_system_pct",
+    "cpu_iowait_pct",
+    "cpu_idle_pct",
+    "mem_used_pct",
+    "swap_used_pct",
+    "disk_used_pct",
+    "disk_read_rate",
+    "disk_write_rate",
+    "net_in_bytes",
+    "net_out_bytes",
+    "tcp_established",
+    "tcp_syn_recv",
+    "tcp_time_wait",
+    "proc_num",
+    "ctx_switches",
+    "auth_fail_count",
+    "http_sqli_pattern_count",
+    "http_5xx_count",
+    "http_4xx_count",
+    "http_req_rate"
+  ],
+  "calibration": {
+    "warning": 0.4501279890537262,
+    "high": 1.0849570035934448,
+    "disaster": 5.2955121994018555
+  },
+  "threshold_p95": 0.4501279890537262,
+  "threshold_p99": 1.0849570035934448,
+  "threshold_mean_3std": 5.2955121994018555
 }

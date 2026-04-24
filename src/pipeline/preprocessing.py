@@ -38,13 +38,36 @@ ZABBIX_COLUMN_MAP = {
     'vfs.dev.write.rate[sda]': 'disk_write_rate',
     'net.if.in["ens33"]': 'net_in_bytes',
     'net.if.out["ens33"]': 'net_out_bytes',
+    # ── 6 features added for DDoS / brute_force detection ──────────
+    'net.tcp.count[,ESTABLISHED]':                          'tcp_established',
+    'net.tcp.count[,SYN_RECV]':                             'tcp_syn_recv',
+    'net.tcp.count[,TIME_WAIT]':                            'tcp_time_wait',
+    'proc.num[]':                                           'proc_num',
+    'system.cpu.switches':                                  'ctx_switches',
+    'log.count[/var/log/auth.log,"Failed password",60]':    'auth_fail_count',
+    # ── 4 features added for SQL Injection detection (Apache log) ──
+    # Vhost log path is used because the demo target serves /index.php from a
+    # vhost (see demo_attack docs).  setup_apache_log_items.py creates the
+    # matching Zabbix agent items on the host.
+    'log.count[/var/log/apache2/other_vhosts_access.log,"(?i)(union|select|0x|--|/\\*|xp_|sleep\\(|benchmark\\(|or 1=1|%27|%22)",60,,skip,,]': 'http_sqli_pattern_count',
+    'log.count[/var/log/apache2/other_vhosts_access.log,"\\" 5[0-9]{2} ",60,,skip,,]':                                                          'http_5xx_count',
+    'log.count[/var/log/apache2/other_vhosts_access.log,"\\" 4[0-9]{2} ",60,,skip,,]':                                                          'http_4xx_count',
+    'log.count[/var/log/apache2/other_vhosts_access.log,,60,,skip,,]':                                                                          'http_req_rate',
 }
 
 # ── Default feature columns for ML ──────────────────────────────────
+# 11 base + 6 (TCP/process/auth) + 4 (HTTP-log) = 21 features.
+# Order MUST match utils/attack_dataset_seed.FEATURE_COLS exactly because
+# the LSTM input layer is shape (window_size, n_features) and a column
+# permutation would silently corrupt training/inference.
 DEFAULT_FEATURE_COLS = [
     'cpu_user_pct', 'cpu_system_pct', 'cpu_iowait_pct', 'cpu_idle_pct',
     'mem_used_pct', 'swap_used_pct', 'disk_used_pct',
     'disk_read_rate', 'disk_write_rate', 'net_in_bytes', 'net_out_bytes',
+    'tcp_established', 'tcp_syn_recv', 'tcp_time_wait',
+    'proc_num', 'ctx_switches', 'auth_fail_count',
+    'http_sqli_pattern_count', 'http_5xx_count',
+    'http_4xx_count', 'http_req_rate',
 ]
 
 
@@ -103,8 +126,17 @@ class ZabbixPreprocessingPipeline:
         return df
 
     def handle_missing(self, df: pd.DataFrame, verbose: bool = False) -> pd.DataFrame:
-        """Apply missing value strategy to feature columns."""
+        """Apply missing value strategy to feature columns.
+
+        Any feature column declared in ``self.config.feature_cols`` but
+        absent from ``df`` is added with value 0 (treated as a baseline-
+        normal observation).  This lets us load CSVs that haven't been
+        re-seeded with the latest extended features without crashing.
+        """
         df = df.copy()
+        for col in self.config.feature_cols:
+            if col not in df.columns:
+                df[col] = 0.0
         available_cols = [c for c in self.config.feature_cols if c in df.columns]
 
         strategy = self.config.missing_strategy

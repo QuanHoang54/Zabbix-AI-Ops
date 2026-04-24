@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """
-Seed 6 New Features onto Existing Zabbix CSV Data
+Seed New Features onto Existing Zabbix CSV Data
 ===================================================
-Appends synthetically generated columns for the 6 new monitoring items
+Appends synthetically generated columns for the new monitoring items
 to existing real CSV data files.  The new columns are correlated with
 existing features using domain-knowledge models.
 
-New features:
-  1. net.tcp.count[,ESTABLISHED]   → tcp_established
-  2. net.tcp.count[,SYN_RECV]      → tcp_syn_recv
-  3. net.tcp.count[,TIME_WAIT]     → tcp_time_wait
-  4. proc.num[]                    → proc_num
-  5. system.cpu.switches           → ctx_switches
-  6. log.count[auth.log,...]       → auth_fail_count
+New features (10 total):
+
+  Network / process / auth (added for DDoS + brute_force detection):
+    1. net.tcp.count[,ESTABLISHED]   → tcp_established
+    2. net.tcp.count[,SYN_RECV]      → tcp_syn_recv
+    3. net.tcp.count[,TIME_WAIT]     → tcp_time_wait
+    4. proc.num[]                    → proc_num
+    5. system.cpu.switches           → ctx_switches
+    6. log.count[auth.log,...]       → auth_fail_count
+
+  Apache access-log (added for SQL Injection detection):
+    7. log.count[apache other_vhosts_access.log, SQLi tokens]  → http_sqli_pattern_count
+    8. log.count[apache other_vhosts_access.log, " 5xx "]      → http_5xx_count
+    9. log.count[apache other_vhosts_access.log, " 4xx "]      → http_4xx_count
+   10. log.count[apache other_vhosts_access.log, .]            → http_req_rate
 
 Usage:
     # Seed all real CSV files in Users/tonydinh/src/data/:
@@ -26,6 +34,9 @@ Usage:
 
     # Dry run (preview without writing):
     python seed_new_features.py --dry-run
+
+    # Force re-seed (strip old columns, regenerate):
+    python seed_new_features.py --reseed
 """
 
 import argparse
@@ -38,7 +49,9 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
-# ── New Zabbix item keys (raw CSV column names) ─────────────────────
+# ── Raw column names that match the Zabbix agent item keys ─────────
+# These MUST match src/pipeline/preprocessing.ZABBIX_COLUMN_MAP exactly
+# so that the seeded CSVs round-trip through the pipeline correctly.
 NEW_RAW_COLUMNS = [
     'net.tcp.count[,ESTABLISHED]',
     'net.tcp.count[,SYN_RECV]',
@@ -46,6 +59,11 @@ NEW_RAW_COLUMNS = [
     'proc.num[]',
     'system.cpu.switches',
     'log.count[/var/log/auth.log,"Failed password",60]',
+    # Apache access log — SQL injection detection
+    'log.count[/var/log/apache2/other_vhosts_access.log,"(?i)(union|select|0x|--|/\\*|xp_|sleep\\(|benchmark\\(|or 1=1|%27|%22)",60,,skip,,]',
+    'log.count[/var/log/apache2/other_vhosts_access.log,"\\" 5[0-9]{2} ",60,,skip,,]',
+    'log.count[/var/log/apache2/other_vhosts_access.log,"\\" 4[0-9]{2} ",60,,skip,,]',
+    'log.count[/var/log/apache2/other_vhosts_access.log,,60,,skip,,]',
 ]
 
 # ── Friendly names after column mapping ──────────────────────────────
@@ -56,6 +74,10 @@ NEW_FRIENDLY_NAMES = [
     'proc_num',
     'ctx_switches',
     'auth_fail_count',
+    'http_sqli_pattern_count',
+    'http_5xx_count',
+    'http_4xx_count',
+    'http_req_rate',
 ]
 
 # ── Column mapping for existing features (to compute correlations) ──
@@ -214,6 +236,53 @@ def seed_features(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
     auth_fail_count[big_spike_mask] = rng.uniform(20, 80, big_spike_mask.sum())
     auth_fail_count = np.clip(auth_fail_count, 0, 100).astype(int)
 
+    # ── 7-10. Apache access-log features (SQL Injection detection) ───
+    # All four features should be near ZERO under normal conditions
+    # (a quiet test machine that doesn't host a busy public web app).
+    # During a SQL-injection demo the attack data REPLACES these with
+    # high values; the synthetic "normal" baseline below trains the
+    # LSTM autoencoder so that the SQLi spike produces a large
+    # reconstruction error and is flagged as anomaly.
+    #
+    # Real-world calibration (idle Apache vhost serving /index.php):
+    # - http_sqli_pattern_count: ~0 always — humans don't type SQL keywords
+    # - http_5xx_count:          ~0, occasional 1-2 from misconfigs
+    # - http_4xx_count:          ~0-3 from missing favicon, robots.txt scans
+    # - http_req_rate:           ~5-30 req/min from monitoring + occasional visits
+
+    # http_sqli_pattern_count — almost always zero
+    http_sqli_pattern_count = np.zeros(n, dtype=float)
+    # 1% chance of a tiny match (false positive from URL containing 'select' etc)
+    fp_mask = rng.random(n) < 0.01
+    http_sqli_pattern_count[fp_mask] = rng.integers(1, 4, fp_mask.sum())
+
+    # http_5xx_count — occasional server errors from real misbehaviour
+    http_5xx_count = np.zeros(n, dtype=float)
+    err5_mask = rng.random(n) < 0.05
+    http_5xx_count[err5_mask] = rng.integers(1, 4, err5_mask.sum())
+    # rare bigger spike when a backend hiccups
+    big5_mask = rng.random(n) < 0.005
+    http_5xx_count[big5_mask] = rng.integers(10, 30, big5_mask.sum())
+
+    # http_4xx_count — slightly more common (404 from missing assets, scanners)
+    http_4xx_count = rng.poisson(2.0, n).astype(float)
+    # rare larger spike from a scanner brushing the host
+    scan_mask = rng.random(n) < 0.01
+    http_4xx_count[scan_mask] += rng.integers(15, 60, scan_mask.sum())
+
+    # http_req_rate — modest steady stream of monitoring + casual hits
+    # Correlates very weakly with net_in (web traffic adds to net activity).
+    req_base = 8.0 + 5.0 * np.clip(net_in / 5000.0, 0, 5)
+    http_req_rate = rng.poisson(np.clip(req_base, 1, 200), n).astype(float)
+    # Occasional short bursts of visitors (e.g. someone refreshing)
+    burst_mask = rng.random(n) < 0.03
+    http_req_rate[burst_mask] += rng.integers(20, 80, burst_mask.sum())
+
+    http_sqli_pattern_count = np.clip(http_sqli_pattern_count, 0, 6000).astype(int)
+    http_5xx_count          = np.clip(http_5xx_count,          0, 2000).astype(int)
+    http_4xx_count          = np.clip(http_4xx_count,          0, 3000).astype(int)
+    http_req_rate           = np.clip(http_req_rate,           0, 10000).astype(int)
+
     # ── Append columns ───────────────────────────────────────────────
     result = df.copy()
     result['net.tcp.count[,ESTABLISHED]'] = tcp_established
@@ -222,6 +291,10 @@ def seed_features(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
     result['proc.num[]'] = proc_num
     result['system.cpu.switches'] = ctx_switches
     result['log.count[/var/log/auth.log,"Failed password",60]'] = auth_fail_count
+    result['log.count[/var/log/apache2/other_vhosts_access.log,"(?i)(union|select|0x|--|/\\*|xp_|sleep\\(|benchmark\\(|or 1=1|%27|%22)",60,,skip,,]'] = http_sqli_pattern_count
+    result['log.count[/var/log/apache2/other_vhosts_access.log,"\\" 5[0-9]{2} ",60,,skip,,]'] = http_5xx_count
+    result['log.count[/var/log/apache2/other_vhosts_access.log,"\\" 4[0-9]{2} ",60,,skip,,]'] = http_4xx_count
+    result['log.count[/var/log/apache2/other_vhosts_access.log,,60,,skip,,]'] = http_req_rate
 
     return result
 

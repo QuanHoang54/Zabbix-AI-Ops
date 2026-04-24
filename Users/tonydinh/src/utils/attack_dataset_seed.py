@@ -58,12 +58,23 @@ ATTACK_TYPES: List[str] = [
     'brute_force',
     'disk_failure',
     'heavy_transfer',
+    'sql_injection',
 ]
 
+# Base 11 features + 6 added by anh Toàn (TCP / process / auth) + 4 Apache-log
+# features added for SQL Injection detection. Order matters — must match
+# preprocessing.DEFAULT_FEATURE_COLS exactly (LSTM input shape depends on it).
 FEATURE_COLS: List[str] = [
+    # Base system metrics (11)
     'cpu_user_pct', 'cpu_system_pct', 'cpu_iowait_pct', 'cpu_idle_pct',
     'mem_used_pct', 'swap_used_pct', 'disk_used_pct',
     'disk_read_rate', 'disk_write_rate', 'net_in_bytes', 'net_out_bytes',
+    # Network/process/auth features for DDoS + brute_force (6)
+    'tcp_established', 'tcp_syn_recv', 'tcp_time_wait',
+    'proc_num', 'ctx_switches', 'auth_fail_count',
+    # Apache-log features for SQL Injection (4)
+    'http_sqli_pattern_count', 'http_5xx_count',
+    'http_4xx_count', 'http_req_rate',
 ]
 
 _FEAT_IDX: Dict[str, int] = {f: i for i, f in enumerate(FEATURE_COLS)}
@@ -72,6 +83,20 @@ _FEAT_IDX: Dict[str, int] = {f: i for i, f in enumerate(FEATURE_COLS)}
 _PCT_FEATURES = {
     'cpu_user_pct', 'cpu_system_pct', 'cpu_iowait_pct', 'cpu_idle_pct',
     'mem_used_pct', 'swap_used_pct', 'disk_used_pct',
+}
+
+# Count features clipped to [0, large]. Used by _enforce_constraints.
+_COUNT_CAPS: Dict[str, float] = {
+    'tcp_established':         600.0,
+    'tcp_syn_recv':            600.0,
+    'tcp_time_wait':          3000.0,
+    'proc_num':               1200.0,
+    'ctx_switches':          50000.0,
+    'auth_fail_count':         200.0,
+    'http_sqli_pattern_count': 6000.0,   # sqlmap-style scanners can hit thousands/min
+    'http_5xx_count':         2000.0,
+    'http_4xx_count':         3000.0,
+    'http_req_rate':         10000.0,
 }
 
 INTENSITY_SCALES = {'mild': 0.6, 'moderate': 1.0, 'severe': 1.4}
@@ -158,21 +183,41 @@ class BaselineProfile:
         bl = data.get('baseline', {})
         means = {k: v['mean'] for k, v in bl.items() if k in _FEAT_IDX}
         stds = {k: v['std'] for k, v in bl.items() if k in _FEAT_IDX}
+        # Fill in any missing extended-feature stats from _EXTENDED_BASELINE
+        for feat, (m, s) in _EXTENDED_BASELINE.items():
+            means.setdefault(feat, m)
+            stds.setdefault(feat, s)
+        # Only honour the JSON correlation matrix if its dimensions match
+        # the current FEATURE_COLS — otherwise fall back to identity (the
+        # generator will rebuild a sensible PSD from per-attack overrides).
         corr = data.get('baseline_correlation')
-        return cls(means, stds, np.array(corr) if corr else None)
+        n = len(FEATURE_COLS)
+        corr_arr = np.array(corr) if corr else None
+        if corr_arr is not None and corr_arr.shape != (n, n):
+            corr_arr = None
+        return cls(means, stds, corr_arr)
 
     # ── Factory: auto-compute from real CSV ──────────────────────────
 
     @classmethod
     def from_csv(cls, csv_path: str, feature_cols: Optional[List[str]] = None) -> BaselineProfile:
-        """Compute baseline by IQR-filtering outliers from a Zabbix CSV."""
+        """Compute baseline by IQR-filtering outliers from a Zabbix CSV.
+
+        Any feature missing from the CSV (e.g. extended HTTP-log features
+        on a CSV that hasn't been re-seeded yet) is back-filled from
+        ``_EXTENDED_BASELINE`` so the generator can still produce a full
+        21-feature dataset.
+        """
         from .common_utils import load_zabbix_csv
 
         if feature_cols is None:
             feature_cols = FEATURE_COLS
 
         df = load_zabbix_csv(csv_path, show_summary=False)
-        feat = df[feature_cols].dropna()
+        present = [c for c in feature_cols if c in df.columns]
+        missing = [c for c in feature_cols if c not in df.columns]
+
+        feat = df[present].dropna()
 
         # IQR outlier filter → keep "normal" regime
         q25 = feat.quantile(0.25)
@@ -181,9 +226,25 @@ class BaselineProfile:
         mask = ~((feat < (q25 - 1.5 * iqr)) | (feat > (q75 + 1.5 * iqr))).any(axis=1)
         clean = feat[mask]
 
-        means = {c: float(clean[c].mean()) for c in feature_cols}
-        stds = {c: float(clean[c].std()) for c in feature_cols}
-        corr = clean.corr().values
+        means = {c: float(clean[c].mean()) for c in present}
+        stds = {c: float(clean[c].std()) for c in present}
+
+        # Back-fill anything missing from CSV using extended baseline defaults
+        for c in missing:
+            if c in _EXTENDED_BASELINE:
+                m, s = _EXTENDED_BASELINE[c]
+                means[c] = m
+                stds[c] = s
+            else:
+                means[c] = 0.0
+                stds[c] = 1.0
+
+        # Correlation matrix only over present features; pad with identity
+        if len(present) == len(feature_cols):
+            corr = clean.corr().values
+        else:
+            corr = None  # let the constructor use identity
+
         return cls(means, stds, corr)
 
     # ── Helpers ──────────────────────────────────────────────────────
@@ -617,6 +678,56 @@ def _heavy_transfer_profile(spec: SystemSpec, bl: BaselineProfile) -> Dict[str, 
     }
 
 
+def _sql_injection_profile(spec: SystemSpec, bl: BaselineProfile) -> Dict[str, Tuple[float, float]]:
+    """SQL Injection — sustained payload spam against a vulnerable endpoint.
+
+    Real-world forensic signature (sqlmap, custom curl loop, automated scanner):
+    - Apache access log fills with requests carrying SQL tokens in the
+      query string: ``index.php?id=' OR 1=1 --``,
+      ``id=1 UNION SELECT user,pass FROM users``, ``id=1; DROP TABLE``, etc.
+    - http_sqli_pattern_count: spikes from ~0 to 200-2000/min (THE key signal)
+    - http_5xx_count: spikes — malformed SQL crashes the app or DB driver
+    - http_4xx_count: elevated — many payloads hit 400/404 (validation, missing params)
+    - http_req_rate: sustained high (300-3000 req/min for active scan)
+    - cpu_user: moderate (Apache/PHP/MySQL handling payloads)
+    - cpu_system: moderate (network stack + frequent forks if mod_php)
+    - net_in: moderate (each request carries 200-2000 byte payload)
+    - net_out: moderate (error pages or DB dumps in responses)
+    - tcp_established: elevated (Apache worker connections held open briefly)
+    - tcp_time_wait: HIGH — short-lived HTTP keep-alive=off connections
+    - Disk: largely unchanged (logs grow but disk_used is %, slow growth)
+
+    KEY DIFFERENTIATOR from ddos_flood:
+    - http_sqli_pattern_count is huge — DDoS doesn't carry SQL tokens
+    - net_in is MODERATE (~50 KB/s) — DDoS net_in is 500 KB+/s saturating NIC
+    - tcp_syn_recv stays normal — DDoS sees massive SYN flood
+    - http_5xx is APPLICATION errors — DDoS 5xx is server overload
+
+    KEY DIFFERENTIATOR from brute_force:
+    - http_* features are the dominant signal — brute_force has auth_fail_count
+    - Targets HTTP layer not SSH — auth_fail_count near baseline
+    - cpu_system is lower (~12%) — brute_force PAM/bcrypt is more CPU-heavy
+
+    KEY DIFFERENTIATOR from normal high-traffic browsing:
+    - http_sqli_pattern_count >> 0 (normal users don't send SQL tokens)
+    - http_5xx_count elevated (normal users don't trigger app errors at scale)
+    """
+    b = bl.means
+    return {
+        'cpu_user_pct':    (18.0, 6.0),           # Apache + PHP handling payloads
+        'cpu_system_pct':  (12.0, 4.0),           # network stack + log writes
+        'cpu_iowait_pct':  (1.5, 1.0),            # log/db writes
+        'cpu_idle_pct':    (68.0, 8.0),           # not saturated
+        'mem_used_pct':    (b['mem_used_pct'] + 5, 3.0),  # apache workers + db conns
+        'swap_used_pct':   (b['swap_used_pct'] + 1, 1.0),
+        'disk_used_pct':   (b['disk_used_pct'] + 0.4, 0.4),  # log growth
+        'disk_read_rate':  (8.0, 4.0),             # db queries on disk
+        'disk_write_rate': (18.0, 8.0),            # access.log + db writes
+        'net_in_bytes':    (50_000.0, 20_000.0),   # ~5 req/s × 1KB payload
+        'net_out_bytes':   (35_000.0, 18_000.0),   # error/data responses
+    }
+
+
 ATTACK_PROFILES = {
     'normal':             _normal_profile,
     'cryptominer':        _cryptominer_profile,
@@ -628,7 +739,137 @@ ATTACK_PROFILES = {
     'brute_force':        _brute_force_profile,
     'disk_failure':       _disk_failure_profile,
     'heavy_transfer':     _heavy_transfer_profile,
+    'sql_injection':      _sql_injection_profile,
 }
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# Extended-feature deltas
+# ═══════════════════════════════════════════════════════════════════════
+# Each base profile (above) defines the 11 system-metric (mean, std) pairs.
+# The 10 extended features (TCP/process/auth/HTTP) are produced by:
+#
+#   value = baseline_mean[feature] + delta_mean   (with delta_std for variance)
+#
+# The deltas below capture the characteristic *deviation from baseline* for
+# each attack — DDoS spikes tcp_syn_recv, brute_force spikes auth_fail_count,
+# sql_injection spikes http_* features, etc.  Attacks not listed default to
+# (0, baseline_std) — i.e. the new features stay at their normal baseline.
+#
+# Baseline values for the extended features come from real Zabbix data
+# (see seed_new_features.py docstring) — the means/stds are stored in
+# _EXTENDED_BASELINE below and used when system_specs.json doesn't include them.
+
+_EXTENDED_BASELINE: Dict[str, Tuple[float, float]] = {
+    # (mean, std) — derived from real Ubuntu-quannh data and synthetic seeding
+    'tcp_established':         ( 75.0,  45.0),
+    'tcp_syn_recv':            (110.0, 200.0),   # bursty (77% zeros, occasional 400+)
+    'tcp_time_wait':           (190.0, 175.0),
+    'proc_num':                (470.0,  80.0),
+    'ctx_switches':           (2950.0, 2250.0),
+    'auth_fail_count':         (  1.5,   4.5),   # background scanner noise
+    'http_sqli_pattern_count': (  0.3,   0.8),   # essentially zero in normal browsing
+    'http_5xx_count':          (  0.5,   1.5),   # occasional app errors
+    'http_4xx_count':          (  2.0,   4.0),   # 404s from missing assets
+    'http_req_rate':           ( 12.0,  15.0),   # ~12 req/min normal browsing
+}
+
+# Per-attack DELTA from extended baseline, expressed as (delta_mean, std_mult).
+# delta_mean is ADDED to _EXTENDED_BASELINE mean; std is multiplied.
+_EXTENDED_DELTAS: Dict[str, Dict[str, Tuple[float, float]]] = {
+    'normal': {},
+
+    'cryptominer': {
+        # Mining is steady CPU — barely touches network, no auth/web activity
+        'tcp_established':  (   5.0,  0.6),     # slightly elevated from pool comm
+        'ctx_switches':     ( 800.0,  0.7),     # crypto threads scheduled
+        'proc_num':         (  10.0,  0.5),     # miner process(es)
+    },
+
+    'ddos_flood': {
+        # SYN flood is THE signature: tcp_syn_recv explodes, established climbs
+        'tcp_syn_recv':     ( 380.0,  0.9),     # huge spike — half-open connections
+        'tcp_established':  ( 250.0,  1.2),     # flood handshakes
+        'tcp_time_wait':    ( 900.0,  1.4),     # connection churn aftermath
+        'ctx_switches':     (8000.0,  1.5),     # softirq packet processing
+        'proc_num':         (  20.0,  0.6),
+        # Floods often hit web tier too — moderate http signal as side-effect
+        'http_req_rate':    ( 800.0,  1.6),
+        'http_5xx_count':   (  60.0,  1.5),     # backend overloaded → 5xx
+    },
+
+    'data_exfiltration': {
+        'tcp_established':  (  20.0,  0.6),     # outbound C2 tunnel
+        'ctx_switches':     ( 600.0,  0.7),
+    },
+
+    'ransomware': {
+        'proc_num':         (  60.0,  0.8),     # encryption workers
+        'ctx_switches':     (3000.0,  1.2),
+    },
+
+    'memory_leak': {
+        'proc_num':         ( -20.0,  0.5),     # process barely changes count
+        'ctx_switches':     ( 400.0,  0.6),
+    },
+
+    'fork_bomb': {
+        # FORK BOMB SIGNATURE: process count explodes, ctx_switches goes wild
+        'proc_num':         ( 350.0,  1.5),     # child process explosion
+        'ctx_switches':     (15000.0, 1.8),     # constant scheduling
+        'tcp_established':  ( -50.0,  0.5),     # network dies as system overwhelmed
+    },
+
+    'brute_force': {
+        # AUTH BRUTE FORCE SIGNATURE: auth_fail_count is the killer feature
+        'auth_fail_count':  (  35.0,  1.4),     # 30-100 fails/min vs ~1 normal
+        'tcp_syn_recv':     (  60.0,  0.8),     # ssh handshake bursts
+        'tcp_established':  (  30.0,  0.7),
+        'ctx_switches':     (1500.0,  1.1),     # PAM auth per attempt
+    },
+
+    'disk_failure': {
+        'ctx_switches':     ( 500.0,  0.6),
+    },
+
+    'heavy_transfer': {
+        'tcp_established':  (  40.0,  0.6),     # download connections
+        'ctx_switches':     (1500.0,  0.9),
+    },
+
+    'sql_injection': {
+        # SQL INJECTION SIGNATURE: HTTP-log features dominate.
+        # Calibrated for sqlmap / curl-loop attacks (~5-50 req/sec on /index.php?id=).
+        'http_sqli_pattern_count': ( 220.0, 1.3),  # huge: payload tokens in nearly every req
+        'http_5xx_count':          ( 110.0, 1.4),  # malformed SQL → app 500s
+        'http_4xx_count':          (  80.0, 1.2),  # 400/404 from invalid params
+        'http_req_rate':           ( 280.0, 1.3),  # sustained ~5 req/s = 300/min
+        # Side-effects on system metrics
+        'tcp_established':         (  25.0, 0.7),  # apache worker connections
+        'tcp_time_wait':           ( 200.0, 1.0),  # short-lived HTTP conns churn
+        'ctx_switches':            (1800.0, 1.0),  # apache worker scheduling
+        'proc_num':                (  15.0, 0.5),
+    },
+}
+
+
+def _apply_extended_features(
+    profile: Dict[str, Tuple[float, float]],
+    attack_type: str,
+) -> Dict[str, Tuple[float, float]]:
+    """Augment a base 11-feature profile with the 10 extended features.
+
+    Uses ``_EXTENDED_BASELINE`` + ``_EXTENDED_DELTAS[attack_type]`` so that
+    each attack profile only needs to define its 11 base values; the rest
+    fall in automatically with attack-appropriate deltas.
+    """
+    deltas = _EXTENDED_DELTAS.get(attack_type, {})
+    for feat, (base_mean, base_std) in _EXTENDED_BASELINE.items():
+        if feat in profile:
+            continue  # explicit override already provided
+        d_mean, std_mult = deltas.get(feat, (0.0, 1.0))
+        profile[feat] = (max(0.0, base_mean + d_mean), base_std * std_mult)
+    return profile
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -741,6 +982,25 @@ CORRELATION_OVERRIDES: Dict[str, Dict[Tuple[str, str], float]] = {
         ('net_in_bytes',   'net_out_bytes'):   -0.10,  # KEY: out stays LOW (just ACKs)
         ('cpu_user_pct',   'disk_read_rate'):   0.40,  # dpkg/tar processing
     },
+
+    'sql_injection': {
+        # KEY: HTTP-log features move together as the scan ramps
+        ('http_sqli_pattern_count', 'http_req_rate'):    0.92,
+        ('http_sqli_pattern_count', 'http_5xx_count'):   0.78,  # bad SQL → 500
+        ('http_sqli_pattern_count', 'http_4xx_count'):   0.62,  # bad SQL → 400/404
+        ('http_req_rate',           'http_5xx_count'):   0.70,
+        ('http_req_rate',           'http_4xx_count'):   0.55,
+        ('http_5xx_count',          'http_4xx_count'):   0.40,
+        # System-level side effects
+        ('http_req_rate',           'net_in_bytes'):     0.65,  # payloads add up
+        ('http_req_rate',           'cpu_user_pct'):     0.55,  # apache/php load
+        ('http_req_rate',           'cpu_system_pct'):   0.45,  # net stack load
+        ('http_req_rate',           'tcp_established'):  0.55,  # apache workers
+        ('http_req_rate',           'tcp_time_wait'):    0.70,  # short-lived HTTP conns
+        # KEY differentiators (negative correlations)
+        ('http_sqli_pattern_count', 'tcp_syn_recv'):    -0.10,  # NOT a SYN flood
+        ('http_sqli_pattern_count', 'auth_fail_count'): -0.05,  # NOT brute-force
+    },
 }
 
 
@@ -815,6 +1075,15 @@ TEMPORAL_PATTERNS: Dict[str, Dict[str, str]] = {
         'disk_read_rate': 'ramp_up',                   # extraction increases
         'cpu_system_pct': 'ramp_up',                   # I/O handling load grows
         'swap_used_pct': 'ramp_up',                    # buffer cache pressure
+    },
+    'sql_injection':     {
+        # Sustained scan with rising rate as the attacker iterates payloads
+        'http_sqli_pattern_count': 'sudden_spike',     # scan starts abruptly
+        'http_req_rate':           'sudden_spike',     # rate jumps when loop begins
+        'http_5xx_count':          'ramp_up',          # errors accumulate as payloads diversify
+        'http_4xx_count':          'ramp_up',
+        'tcp_time_wait':           'ramp_up',          # connection churn builds
+        'net_in_bytes':            'sudden_spike',     # payloads start flowing
     },
 }
 
@@ -1008,6 +1277,12 @@ def _enforce_constraints(window: np.ndarray, spec: SystemSpec) -> np.ndarray:
         window[t, _FEAT_IDX['disk_read_rate']]  = min(window[t, _FEAT_IDX['disk_read_rate']], iops_cap)
         window[t, _FEAT_IDX['disk_write_rate']] = min(window[t, _FEAT_IDX['disk_write_rate']], iops_cap)
 
+        # Clip extended count features (TCP / proc / auth / HTTP-log)
+        for feat, cap in _COUNT_CAPS.items():
+            j = _FEAT_IDX.get(feat)
+            if j is not None:
+                window[t, j] = min(max(0.0, window[t, j]), cap)
+
     return window
 
 
@@ -1024,25 +1299,28 @@ def _load_defaults() -> Tuple[SystemSpec, BaselineProfile]:
             BaselineProfile.from_json(str(_DEFAULT_SPECS_PATH)),
         )
 
-    # Fallback: real values from Ubuntu-quannh (zabbix_10k.csv)
-    return SystemSpec(), BaselineProfile(
-        means={
-            'cpu_user_pct': 8.0, 'cpu_system_pct': 3.0,
-            'cpu_iowait_pct': 0.05, 'cpu_idle_pct': 89.0,
-            'mem_used_pct': 52.0, 'swap_used_pct': 3.0,
-            'disk_used_pct': 33.0, 'disk_read_rate': 0.5,
-            'disk_write_rate': 4.0, 'net_in_bytes': 3500.0,
-            'net_out_bytes': 3500.0,
-        },
-        stds={
-            'cpu_user_pct': 6.0, 'cpu_system_pct': 2.5,
-            'cpu_iowait_pct': 0.08, 'cpu_idle_pct': 6.0,
-            'mem_used_pct': 10.0, 'swap_used_pct': 4.0,
-            'disk_used_pct': 2.0, 'disk_read_rate': 2.0,
-            'disk_write_rate': 3.0, 'net_in_bytes': 3000.0,
-            'net_out_bytes': 2000.0,
-        },
-    )
+    # Fallback: real values from Ubuntu-quannh (zabbix_10k.csv) +
+    # extended-feature baselines from real seeded data.
+    fallback_means = {
+        'cpu_user_pct': 8.0, 'cpu_system_pct': 3.0,
+        'cpu_iowait_pct': 0.05, 'cpu_idle_pct': 89.0,
+        'mem_used_pct': 52.0, 'swap_used_pct': 3.0,
+        'disk_used_pct': 33.0, 'disk_read_rate': 0.5,
+        'disk_write_rate': 4.0, 'net_in_bytes': 3500.0,
+        'net_out_bytes': 3500.0,
+    }
+    fallback_stds = {
+        'cpu_user_pct': 6.0, 'cpu_system_pct': 2.5,
+        'cpu_iowait_pct': 0.08, 'cpu_idle_pct': 6.0,
+        'mem_used_pct': 10.0, 'swap_used_pct': 4.0,
+        'disk_used_pct': 2.0, 'disk_read_rate': 2.0,
+        'disk_write_rate': 3.0, 'net_in_bytes': 3000.0,
+        'net_out_bytes': 2000.0,
+    }
+    for feat, (m, s) in _EXTENDED_BASELINE.items():
+        fallback_means.setdefault(feat, m)
+        fallback_stds.setdefault(feat, s)
+    return SystemSpec(), BaselineProfile(means=fallback_means, stds=fallback_stds)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -1094,6 +1372,7 @@ def generate_attack_windows(
         )
 
     profile = ATTACK_PROFILES[attack_type](spec, baseline)
+    profile = _apply_extended_features(profile, attack_type)
     scale = INTENSITY_SCALES.get(intensity, 1.0)
     patterns = TEMPORAL_PATTERNS.get(attack_type, {})
     label_idx = ATTACK_TYPES.index(attack_type)

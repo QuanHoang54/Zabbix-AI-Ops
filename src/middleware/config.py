@@ -79,14 +79,21 @@ ALERT_EMAIL_COOLDOWN_SEC = int(os.getenv('ALERT_EMAIL_COOLDOWN_SEC', '600'))  # 
 # ══════════════════════════════════════════════════════════════════
 # Model & Artifact Paths
 # ══════════════════════════════════════════════════════════════════
+# Defaults point to the v2 model trained with the full 21-feature set
+# (11 base + 6 TCP/process/auth for DDoS+brute_force + 4 Apache-log for
+# SQL Injection).  Override via .env if you want to fall back to the
+# legacy 11-feature notebook-trained models in Users/tonydinh/models/.
 _USER_DIR = _PROJECT_ROOT / 'Users' / 'tonydinh'
-MODEL_DIR = Path(os.getenv('MODEL_DIR', str(_USER_DIR / 'models' / 'finetuned')))
-MODEL_PATH = MODEL_DIR / os.getenv('MODEL_FILENAME', 'lstm_autoencoder_finetuned.pt')
-ARTIFACTS_PATH = MODEL_DIR / os.getenv('ARTIFACTS_FILENAME', 'calibrated_artifacts.json')
-PIPELINE_PATH = Path(os.getenv('PIPELINE_PATH', str(_USER_DIR / 'models' / 'finetuned' / 'finetuned_pipeline.pkl')))
+_V2_FT_DIR = _PROJECT_ROOT / 'models' / 'finetuned_v2'
+_V2_XGB_DIR = _PROJECT_ROOT / 'models' / 'xgboost_v2'
+
+MODEL_DIR = Path(os.getenv('MODEL_DIR', str(_V2_FT_DIR)))
+MODEL_PATH = MODEL_DIR / os.getenv('MODEL_FILENAME', 'lstm_autoencoder_v2.pt')
+ARTIFACTS_PATH = MODEL_DIR / os.getenv('ARTIFACTS_FILENAME', 'calibrated_artifacts_v2.json')
+PIPELINE_PATH = Path(os.getenv('PIPELINE_PATH', str(_V2_FT_DIR / 'preprocessing_pipeline_v2.pkl')))
 
 # ── XGBoost Classifier (attack classification — Stage 2) ─────────
-XGBOOST_DIR = Path(os.getenv('XGBOOST_DIR', str(_USER_DIR / 'models' / 'xgboost')))
+XGBOOST_DIR = Path(os.getenv('XGBOOST_DIR', str(_V2_XGB_DIR)))
 ENABLE_XGBOOST = os.getenv('ENABLE_XGBOOST', 'true').lower() in ('true', '1', 'yes')
 XGBOOST_MIN_CONFIDENCE = float(os.getenv('XGBOOST_MIN_CONFIDENCE', '0.70'))
 

@@ -1,5 +1,5 @@
 {
-  "n_features": 17,
+  "n_features": 21,
   "window_size": 10,
   "latent_dim": 32,
   "encoder_units": [
@@ -28,12 +28,16 @@
     "tcp_time_wait",
     "proc_num",
     "ctx_switches",
-    "auth_fail_count"
+    "auth_fail_count",
+    "http_sqli_pattern_count",
+    "http_5xx_count",
+    "http_4xx_count",
+    "http_req_rate"
   ],
-  "training_time_sec": 1527.5,
+  "training_time_sec": 1218.1,
   "device": "cpu",
   "phase1_epochs": 80,
   "phase2_epochs": 60,
-  "phase1_best_val": 0.6460666954517365,
-  "phase2_best_val": 0.060143241522723136
+  "phase1_best_val": 0.7386016026139259,
+  "phase2_best_val": 0.11796190508016169
 }

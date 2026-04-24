@@ -30,6 +30,17 @@ ZABBIX_HOST = os.getenv('ZABBIX_HOSTNAME', 'Ubuntu-quannh')
 
 DASHBOARD_NAME = 'AIOps — Anomaly Detection'
 
+# Apache-log feature item keys — must match setup_apache_log_items.APACHE_LOG_ITEMS
+# and src/pipeline/preprocessing.ZABBIX_COLUMN_MAP.  If these items exist on
+# the target host, the dashboard creator adds an extra "SQL Injection
+# detection" panel that graphs them in real time.
+APACHE_LOG_ITEM_KEYS = {
+    'sqli':    r'log.count[/var/log/apache2/other_vhosts_access.log,"(?i)(union|select|0x|--|/\*|xp_|sleep\(|benchmark\(|or 1=1|%27|%22)",60,,skip,,]',
+    '5xx':     r'log.count[/var/log/apache2/other_vhosts_access.log,"\" 5[0-9]{2} ",60,,skip,,]',
+    '4xx':     r'log.count[/var/log/apache2/other_vhosts_access.log,"\" 4[0-9]{2} ",60,,skip,,]',
+    'reqs':    r'log.count[/var/log/apache2/other_vhosts_access.log,,60,,skip,,]',
+}
+
 # ── Trapper item definitions ──────────────────────────────────────
 TRAPPER_ITEMS = [
     {'name': 'AI: Anomaly Score',       'key': 'ai.anomaly.score',            'value_type': 0, 'units': ''},       # float
@@ -308,6 +319,46 @@ class ZabbixSetup:
                     {'type': 0, 'name': 'show_as_html', 'value': '0'},
                 ],
             })
+
+        # ── Row 5+: SQL Injection detection panel (only if Apache-log
+        #          items have been provisioned on the host via
+        #          setup_apache_log_items.py).  Lives at y=18 onward so
+        #          it doesn't overlap with the existing AI widgets.
+        sqli_items = self.get_items_by_key(host_id, list(APACHE_LOG_ITEM_KEYS.values()))
+        if sqli_items:
+            print(f"  Found {len(sqli_items)} Apache-log items — adding SQL Injection panel")
+            # Map back from key → friendly handle
+            key_to_handle = {v: k for k, v in APACHE_LOG_ITEM_KEYS.items()}
+            handle_to_id = {
+                key_to_handle[item['key_']]: item['itemid']
+                for item in sqli_items.values()
+            }
+
+            # Section title (use a graph as a header band)
+            # Each Apache-log feature gets its own small staircase graph.
+            sqli_widgets = [
+                ('sqli', 'SQLi pattern matches /min', 'FF465C',  0),
+                ('5xx',  'HTTP 5xx /min',             'FFB347',  6),
+                ('4xx',  'HTTP 4xx /min',             '4DB6AC', 12),
+                ('reqs', 'HTTP requests /min',        '7986CB', 18),
+            ]
+            for handle, title, colour, x in sqli_widgets:
+                iid = handle_to_id.get(handle)
+                if not iid:
+                    continue
+                widgets.append({
+                    'type': 'svggraph',
+                    'name': title,
+                    'x': x, 'y': 18, 'width': 6, 'height': 5,
+                    'fields': [
+                        {'type': 0, 'name': 'ds.0.itemids', 'value': iid},
+                        {'type': 1, 'name': 'ds.0.hosts.0', 'value': hostname},
+                        {'type': 0, 'name': 'ds.0.type', 'value': '1'},     # staircase
+                        {'type': 1, 'name': 'ds.0.color', 'value': colour},
+                        {'type': 0, 'name': 'ds.0.fill', 'value': '5'},
+                        {'type': 1, 'name': 'time_period.from', 'value': 'now-1h'},
+                    ],
+                })
 
         # Create the dashboard
         try:
