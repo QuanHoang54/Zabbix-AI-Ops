@@ -43,10 +43,13 @@ ZABBIX_COLUMN_MAP = {
     'net.tcp.count[,SYN_RECV]':                             'tcp_syn_recv',
     'net.tcp.count[,TIME_WAIT]':                            'tcp_time_wait',
     'proc.num[]':                                           'proc_num',
+    'proc.num':                                             'proc_num',  # legacy/Zabbix server export
     'system.cpu.switches':                                  'ctx_switches',
     # Universal passive UserParameter (works for both DMZ-firewalled and
     # in-network hosts). Replaces active log.count[/var/log/auth.log,...].
     'auth.fail.count':                                       'auth_fail_count',
+    # Legacy active-mode log.count item (still emitted by some Zabbix exports)
+    'log.count[/var/log/auth.log,"Failed password",60]':    'auth_fail_count',
     # ── 4 features added for SQL Injection detection (Apache log) ──
     # log.count[] requires the agent's active mode, which is blocked by the
     # DMZ firewall on our test target. We use passive UserParameters that

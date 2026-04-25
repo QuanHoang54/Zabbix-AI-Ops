@@ -1,0 +1,68 @@
+﻿================================================================================
+Labeled Real-Data Performance Test
+  Thresholds W/H/D : 0.1684 / 0.7397 / 4.4744
+  XGB classes      : 12
+================================================================================
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m.csv
+  rows=16  windows=7  anomalous(raw)=7
+  score: min=0.2057  mean=0.8222  p95=1.7116  max=1.7508
+  raw severity     : {'High': 3, 'Warning': 4}
+  smoothed severity: {'Normal': 1, 'High': 3, 'Warning': 3}
+  XGBoost votes    : {'data_exfiltration': 2, 'memory_leak': 5}
+  avg confidence   : 0.679
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m-2.csv
+  rows=16  windows=7  anomalous(raw)=7
+  score: min=67.4663  mean=497.4516  p95=1003.9948  max=1016.6599
+  raw severity     : {'Disaster': 7}
+  smoothed severity: {'Normal': 1, 'Disaster': 6}
+  XGBoost votes    : {'data_exfiltration': 5, 'heavy_transfer': 2}
+  avg confidence   : 0.942
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m-4.csv
+  rows=16  windows=7  anomalous(raw)=7
+  score: min=1.3519  mean=2.3956  p95=3.4533  max=3.5618
+  raw severity     : {'High': 7}
+  smoothed severity: {'Normal': 1, 'High': 6}
+  XGBoost votes    : {'disk_failure': 7}
+  avg confidence   : 0.803
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m-6.csv
+  rows=15  windows=6  anomalous(raw)=6
+  score: min=5992.2046  mean=8590.1062  p95=10167.5522  max=10241.5537
+  raw severity     : {'Disaster': 6}
+  smoothed severity: {'Normal': 1, 'Disaster': 5}
+  XGBoost votes    : {'disk_failure': 6}
+  avg confidence   : 0.394
+
+[ATTACK] zabbix6_Zabbix server_rawkeys_60s_1d.csv
+  Expected attacks : ['brute_force', 'ddos_flood']
+  SKIPPED: not enough rows
+
+[ATTACK] zabbix7_Zabbix server_rawkeys_60s_1d.csv
+  Expected attacks : ['brute_force', 'ddos_flood']
+  rows=88  windows=79  anomalous(raw)=79
+  score: min=1.6540  mean=23.3974  p95=120.0659  max=193.8889
+  raw severity     : {'Disaster': 75, 'High': 4}
+  smoothed severity: {'Normal': 1, 'Disaster': 74, 'High': 4}
+  XGBoost votes    : {'memory_leak': 55, 'cryptominer': 5, 'data_exfiltration': 19}
+  avg confidence   : 0.736
+
+================================================================================
+SUMMARY
+================================================================================
+
+NORMAL files (4 captures, idle Ubuntu host):
+  total windows         : 27
+  smoothed FP rate      : 23/27 = 85.19%
+  (target: <10% ΓÇö these are very short 15-min snippets)
+
+ATTACK files (zabbix6 + zabbix7 ΓÇö brute_force + ddos_flood):
+
+  zabbix7_Zabbix server_rawkeys_60s_1d.csv
+    detection rate (smoothed)    : 78/79 = 98.7%
+    XGBoost votes                : {'memory_leak': 55, 'cryptominer': 5, 'data_exfiltration': 19}
+    correct-class votes (in ['brute_force', 'ddos_flood']): 0/79 = 0.0%
+
+================================================================================

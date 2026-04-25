@@ -1,0 +1,54 @@
+﻿==========================================================================================
+Predicting: zabbix8_Zabbix server_rawkeys_60s_7d.csv
+  Thresholds W/H/D : 0.1684 / 0.7397 / 4.4744
+  XGB classes (12): ['normal', 'cryptominer', 'ddos_flood', 'data_exfiltration', 'ransomware', 'memory_leak', 'fork_bomb', 'brute_force', 'disk_failure', 'heavy_transfer', 'sql_injection', 'slow_http']
+==========================================================================================
+  rows=10081  ts range: 2026-04-12 18:51:00  -->  2026-04-19 18:51:00
+  windows         : 10072
+  score: min=0.0538  mean=1259.7365  p95=56.6217  max=44164.3711
+  raw severity     : {'Normal': 1663, 'Warning': 1059, 'High': 2587, 'Disaster': 4763}
+  smoothed severity: {'Normal': 1662, 'Warning': 1060, 'High': 2585, 'Disaster': 4765}
+  raw-anomalous    : 8409 / 10072 = 83.49%
+
+  XGBoost votes (post-gate): {'data_exfiltration': 1454, 'heavy_transfer': 967, 'memory_leak': 92, 'ddos_flood': 218, 'brute_force': 520, 'cryptominer': 4504, 'slow_http': 58, 'uncertain': 76, 'fork_bomb': 520}
+  raw votes (pre-gate)     : {'data_exfiltration': 1682, 'memory_leak': 766, 'heavy_transfer': 368, 'brute_force': 524, 'cryptominer': 4504, 'slow_http': 58, 'fork_bomb': 507}
+  gated (signature mismatch): 924 / 8409
+  avg confidence           : 0.695
+
+==========================================================================================
+INCIDENT RUNS (>=3 consecutive non-Normal smoothed windows)
+==========================================================================================
+  win   183-  249  ( 67 win)  2026-04-12 21:54:00  -->  2026-04-12 23:09:00
+      severity: {'Warning': 26, 'High': 37, 'Disaster': 4}  votes: {'data_exfiltration': 59, 'heavy_transfer': 7}  top=data_exfiltration(59)  avg_conf=0.693
+  win   867-  954  ( 88 win)  2026-04-13 09:18:00  -->  2026-04-13 10:54:00
+      severity: {'Warning': 9, 'High': 10, 'Disaster': 69}  votes: {'data_exfiltration': 54, 'heavy_transfer': 1, 'memory_leak': 3, 'ddos_flood': 29}  top=data_exfiltration(54)  avg_conf=0.714
+  win   967- 1074  (108 win)  2026-04-13 10:58:00  -->  2026-04-13 12:54:00
+      severity: {'Warning': 49, 'High': 14, 'Disaster': 45}  votes: {'heavy_transfer': 64, 'brute_force': 17, 'memory_leak': 8, 'data_exfiltration': 18}  top=heavy_transfer(64)  avg_conf=0.532
+  win  1077- 1114  ( 38 win)  2026-04-13 12:48:00  -->  2026-04-13 13:34:00
+      severity: {'Warning': 9, 'High': 6, 'Disaster': 23}  votes: {'heavy_transfer': 32, 'data_exfiltration': 4, 'cryptominer': 1}  top=heavy_transfer(32)  avg_conf=0.533
+  win  1120- 1134  ( 15 win)  2026-04-13 13:31:00  -->  2026-04-13 13:54:00
+      severity: {'Warning': 15}  votes: {'memory_leak': 1, 'heavy_transfer': 13}  top=heavy_transfer(13)  avg_conf=0.512
+  win  1138- 1552  (415 win)  2026-04-13 13:49:00  -->  2026-04-13 20:52:00
+      severity: {'High': 10, 'Disaster': 405}  votes: {'heavy_transfer': 3, 'ddos_flood': 162, 'cryptominer': 217, 'brute_force': 11, 'data_exfiltration': 20, 'memory_leak': 1}  top=cryptominer(217)  avg_conf=0.690
+  win  1584- 3089  (1506 win)  2026-04-13 21:15:00  -->  2026-04-14 22:29:00
+      severity: {'Warning': 738, 'High': 63, 'Disaster': 705}  votes: {'data_exfiltration': 48, 'cryptominer': 904, 'heavy_transfer': 394, 'memory_leak': 26, 'brute_force': 112, 'slow_http': 21}  top=cryptominer(904)  avg_conf=0.763
+  win  3103- 3141  ( 39 win)  2026-04-14 22:34:00  -->  2026-04-14 23:21:00
+      severity: {'Warning': 20, 'High': 3, 'Disaster': 16}  votes: {'heavy_transfer': 3, 'data_exfiltration': 3, 'brute_force': 8, 'ddos_flood': 17, 'memory_leak': 1, 'uncertain': 6}  top=ddos_flood(17)  avg_conf=0.526
+  win  3788- 5218  (1431 win)  2026-04-15 09:59:00  -->  2026-04-16 09:58:00
+      severity: {'Warning': 97, 'High': 673, 'Disaster': 661}  votes: {'ddos_flood': 9, 'data_exfiltration': 56, 'memory_leak': 17, 'brute_force': 9, 'heavy_transfer': 139, 'slow_http': 13, 'cryptominer': 1166, 'uncertain': 20}  top=cryptominer(1166)  avg_conf=0.761
+  win  5327- 5344  ( 18 win)  2026-04-16 11:38:00  -->  2026-04-16 12:04:00
+      severity: {'Warning': 15, 'High': 3}  votes: {'uncertain': 17}  top=uncertain(17)  avg_conf=0.366
+  win  5356- 5365  ( 10 win)  2026-04-16 12:07:00  -->  2026-04-16 12:25:00
+      severity: {'Warning': 10}  votes: {'uncertain': 9}  top=uncertain(9)  avg_conf=0.357
+  win  5372- 5391  ( 20 win)  2026-04-16 12:23:00  -->  2026-04-16 12:51:00
+      severity: {'Warning': 20}  votes: {'uncertain': 19}  top=uncertain(19)  avg_conf=0.336
+  win  5408- 5510  (103 win)  2026-04-16 12:59:00  -->  2026-04-16 14:50:00
+      severity: {'Warning': 16, 'High': 19, 'Disaster': 68}  votes: {'uncertain': 1, 'data_exfiltration': 23, 'brute_force': 31, 'cryptominer': 46}  top=cryptominer(46)  avg_conf=0.769
+  win  5520-10071  (4552 win)  2026-04-16 14:51:00  -->  2026-04-19 18:51:00
+      severity: {'High': 1747, 'Disaster': 2769, 'Warning': 36}  votes: {'cryptominer': 2169, 'heavy_transfer': 307, 'memory_leak': 34, 'brute_force': 332, 'data_exfiltration': 1166, 'fork_bomb': 520, 'slow_http': 24}  top=cryptominer(2169)  avg_conf=0.662
+
+==========================================================================================
+VERDICT
+==========================================================================================
+  14 sustained incident(s).
+  Dominant attack types across incidents: [('cryptominer', 4503), ('data_exfiltration', 1451), ('heavy_transfer', 963), ('brute_force', 520), ('fork_bomb', 520)]

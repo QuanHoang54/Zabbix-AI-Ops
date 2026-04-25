@@ -1,0 +1,440 @@
+{
+  "brute_force": [
+    {
+      "column": "vm.memory.size[total]",
+      "mean_lift": 6133507.68473237,
+      "max_abs_lift": 12267016.108495435,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,user]",
+      "mean_lift": 1985467.9504318275,
+      "max_abs_lift": 3865241.2795632593,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,ESTABLISHED]",
+      "mean_lift": 1008584.1353892239,
+      "max_abs_lift": 2017168.6347086173,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.5xx.count",
+      "mean_lift": 72563.52059930083,
+      "max_abs_lift": 145127.04119860166,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.fs.size[/,pused]",
+      "mean_lift": 10483.204014695088,
+      "max_abs_lift": 20966.367270389117,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.dev.read.rate[sda]",
+      "mean_lift": 8.48792957699706,
+      "max_abs_lift": 17.385112809511273,
+      "n_observations": 2
+    },
+    {
+      "column": "auth.fail.count",
+      "mean_lift": 7.653205391843424,
+      "max_abs_lift": 15.585453702642537,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.4xx.count",
+      "mean_lift": 7.0923448095037775,
+      "max_abs_lift": 14.198024049613618,
+      "n_observations": 2
+    },
+    {
+      "column": "system.swap.size[,total]",
+      "mean_lift": 6.200684769246275,
+      "max_abs_lift": 12.172331125948093,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.req.rate",
+      "mean_lift": 1.3132149310691625,
+      "max_abs_lift": 2.5374947688681435,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.fs.size[/,used]",
+      "mean_lift": -0.920600678798687,
+      "max_abs_lift": 1.1794675556739684,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.switches",
+      "mean_lift": 0.8335856861532771,
+      "max_abs_lift": 2.1066922531416634,
+      "n_observations": 2
+    },
+    {
+      "column": "system.swap.size[,free]",
+      "mean_lift": 0.7704786724925159,
+      "max_abs_lift": 1.7451314828804487,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.dev.write.rate[sda]",
+      "mean_lift": 0.7695958451149808,
+      "max_abs_lift": 1.1624403328335897,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.sqli.count",
+      "mean_lift": 0.4885109628016796,
+      "max_abs_lift": 0.9770219256033592,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,iowait]",
+      "mean_lift": 0.48220740909342485,
+      "max_abs_lift": 1.4659243748392927,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,idle]",
+      "mean_lift": -0.40037667974231406,
+      "max_abs_lift": 0.8943986467830922,
+      "n_observations": 2
+    },
+    {
+      "column": "proc.num[]",
+      "mean_lift": 0.3914092189775096,
+      "max_abs_lift": 1.238652754604958,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,TIME_WAIT]",
+      "mean_lift": -0.3605238563599007,
+      "max_abs_lift": 0.372453003926181,
+      "n_observations": 2
+    },
+    {
+      "column": "net.if.in[\"ens33\"]",
+      "mean_lift": -0.2965298058244831,
+      "max_abs_lift": 0.7288164144791202,
+      "n_observations": 2
+    },
+    {
+      "column": "vm.memory.size[available]",
+      "mean_lift": -0.2927623658203712,
+      "max_abs_lift": 0.3562853229523417,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,system]",
+      "mean_lift": 0.14057502945920639,
+      "max_abs_lift": 0.452563032654953,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,SYN_RECV]",
+      "mean_lift": -0.11749397062450206,
+      "max_abs_lift": 0.6001128308479402,
+      "n_observations": 2
+    },
+    {
+      "column": "net.if.out[\"ens33\"]",
+      "mean_lift": 0.005389674918195671,
+      "max_abs_lift": 0.03549165643842047,
+      "n_observations": 2
+    }
+  ],
+  "sqli": [
+    {
+      "column": "system.cpu.util[,idle]",
+      "mean_lift": 1992887242.2463307,
+      "max_abs_lift": 3985240686.585632,
+      "n_observations": 2
+    },
+    {
+      "column": "net.if.in[\"ens33\"]",
+      "mean_lift": 613014.5316780036,
+      "max_abs_lift": 1225437.635911762,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,user]",
+      "mean_lift": 19245.81046272805,
+      "max_abs_lift": 38492.31030858393,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,SYN_RECV]",
+      "mean_lift": 5686.446549329632,
+      "max_abs_lift": 11373.287097869477,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,TIME_WAIT]",
+      "mean_lift": 1457.0819038287045,
+      "max_abs_lift": 2914.51566820985,
+      "n_observations": 2
+    },
+    {
+      "column": "vm.memory.size[total]",
+      "mean_lift": -72.44031694546833,
+      "max_abs_lift": 144.19500959590613,
+      "n_observations": 2
+    },
+    {
+      "column": "vm.memory.size[available]",
+      "mean_lift": -1.402422723259177,
+      "max_abs_lift": 1.542971553208968,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.fs.size[/,used]",
+      "mean_lift": -1.0380055034694982,
+      "max_abs_lift": 1.4181567742226,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.dev.write.rate[sda]",
+      "mean_lift": 1.0009636934207948,
+      "max_abs_lift": 1.159741243490048,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,ESTABLISHED]",
+      "mean_lift": 0.7151181413298819,
+      "max_abs_lift": 1.6495575230754127,
+      "n_observations": 2
+    },
+    {
+      "column": "net.if.out[\"ens33\"]",
+      "mean_lift": -0.6095934160703433,
+      "max_abs_lift": 0.7478444098267468,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,iowait]",
+      "mean_lift": 0.5434672175148978,
+      "max_abs_lift": 0.7800063603365199,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.switches",
+      "mean_lift": 0.49057227898432865,
+      "max_abs_lift": 1.6841798672061994,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.fs.size[/,pused]",
+      "mean_lift": 0.4195090352057886,
+      "max_abs_lift": 0.5002967973914171,
+      "n_observations": 2
+    },
+    {
+      "column": "system.swap.size[,total]",
+      "mean_lift": -0.4169194035941463,
+      "max_abs_lift": 0.4169194035941463,
+      "n_observations": 1
+    },
+    {
+      "column": "system.cpu.util[,system]",
+      "mean_lift": -0.39526310059383263,
+      "max_abs_lift": 0.9590159817731141,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.dev.read.rate[sda]",
+      "mean_lift": -0.34807520622404725,
+      "max_abs_lift": 0.34807520622404725,
+      "n_observations": 1
+    },
+    {
+      "column": "auth.fail.count",
+      "mean_lift": -0.2818357077846828,
+      "max_abs_lift": 0.3485942279997365,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.req.rate",
+      "mean_lift": -0.2666934436365875,
+      "max_abs_lift": 0.35012336487416423,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.5xx.count",
+      "mean_lift": -0.2460921424854569,
+      "max_abs_lift": 0.5276104928573796,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.4xx.count",
+      "mean_lift": 0.21702907551577041,
+      "max_abs_lift": 0.4578020295835583,
+      "n_observations": 2
+    },
+    {
+      "column": "proc.num[]",
+      "mean_lift": 0.16179793003724374,
+      "max_abs_lift": 0.387169847355414,
+      "n_observations": 2
+    },
+    {
+      "column": "system.swap.size[,free]",
+      "mean_lift": -0.11620072635580653,
+      "max_abs_lift": 0.7685003166793019,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.sqli.count",
+      "mean_lift": 0.0,
+      "max_abs_lift": 0.0,
+      "n_observations": 2
+    }
+  ],
+  "ddos": [
+    {
+      "column": "vfs.dev.write.rate[sda]",
+      "mean_lift": 84793.83699138662,
+      "max_abs_lift": 169320.56130347046,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.sqli.count",
+      "mean_lift": 33583.618239608986,
+      "max_abs_lift": 67167.23647921797,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,user]",
+      "mean_lift": 1898.4037718188722,
+      "max_abs_lift": 3797.181003518013,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,iowait]",
+      "mean_lift": 349.2815441898157,
+      "max_abs_lift": 698.5025474130821,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.dev.read.rate[sda]",
+      "mean_lift": 227.98366313837752,
+      "max_abs_lift": 456.35155195030046,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.req.rate",
+      "mean_lift": 201.52128118731113,
+      "max_abs_lift": 403.53378184012644,
+      "n_observations": 2
+    },
+    {
+      "column": "net.if.in[\"ens33\"]",
+      "mean_lift": 128.15654495369702,
+      "max_abs_lift": 253.62696168106027,
+      "n_observations": 2
+    },
+    {
+      "column": "system.swap.size[,free]",
+      "mean_lift": 25.024964664327634,
+      "max_abs_lift": 49.71124825520879,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,ESTABLISHED]",
+      "mean_lift": 2.4989595572081624,
+      "max_abs_lift": 4.423724365086911,
+      "n_observations": 2
+    },
+    {
+      "column": "system.swap.size[,total]",
+      "mean_lift": -1.399600570090211,
+      "max_abs_lift": 2.799201140180422,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,idle]",
+      "mean_lift": -1.2556199322413593,
+      "max_abs_lift": 2.0076067349805697,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,SYN_RECV]",
+      "mean_lift": 1.0755591756489027,
+      "max_abs_lift": 1.6909842971416162,
+      "n_observations": 2
+    },
+    {
+      "column": "net.tcp.count[,TIME_WAIT]",
+      "mean_lift": 0.8372909420061425,
+      "max_abs_lift": 2.610063114126678,
+      "n_observations": 2
+    },
+    {
+      "column": "net.if.out[\"ens33\"]",
+      "mean_lift": -0.6912120979605557,
+      "max_abs_lift": 0.8895287447280538,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.switches",
+      "mean_lift": 0.655696994756949,
+      "max_abs_lift": 1.9730201744572793,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.fs.size[/,pused]",
+      "mean_lift": -0.36633155350080615,
+      "max_abs_lift": 0.3922397411416481,
+      "n_observations": 2
+    },
+    {
+      "column": "system.cpu.util[,system]",
+      "mean_lift": -0.3128433486372926,
+      "max_abs_lift": 0.6035540079848847,
+      "n_observations": 2
+    },
+    {
+      "column": "vm.memory.size[total]",
+      "mean_lift": 0.19821832349696425,
+      "max_abs_lift": 0.45348206386675644,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.5xx.count",
+      "mean_lift": -0.16933540922313683,
+      "max_abs_lift": 0.33867081844627367,
+      "n_observations": 2
+    },
+    {
+      "column": "proc.num[]",
+      "mean_lift": 0.15195458971778225,
+      "max_abs_lift": 0.8848146028954388,
+      "n_observations": 2
+    },
+    {
+      "column": "auth.fail.count",
+      "mean_lift": 0.12203887110415457,
+      "max_abs_lift": 0.4625995704250131,
+      "n_observations": 2
+    },
+    {
+      "column": "vfs.fs.size[/,used]",
+      "mean_lift": -0.11385471736967487,
+      "max_abs_lift": 0.25369471022667683,
+      "n_observations": 2
+    },
+    {
+      "column": "vm.memory.size[available]",
+      "mean_lift": -0.10765604497710059,
+      "max_abs_lift": 0.3190657140801605,
+      "n_observations": 2
+    },
+    {
+      "column": "apache.4xx.count",
+      "mean_lift": 0.06132824986356988,
+      "max_abs_lift": 0.20669248279861036,
+      "n_observations": 2
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+﻿================================================================================
+Labeled Real-Data Performance Test
+  Thresholds W/H/D : 0.1684 / 0.7397 / 4.4744
+  XGB classes      : 12
+================================================================================
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m.csv
+  rows=16  windows=7  anomalous(raw)=7
+  score: min=1.1114  mean=1.5720  p95=2.0909  max=2.1632
+  raw severity     : {'High': 7}
+  smoothed severity: {'Normal': 1, 'High': 6}
+  XGBoost votes    : {'data_exfiltration': 3, 'cryptominer': 4}
+  raw votes (pre-gate): {'data_exfiltration': 3, 'memory_leak': 4}
+  gated (signature mismatch): 4
+  avg confidence   : 0.619
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m-2.csv
+  rows=16  windows=7  anomalous(raw)=7
+  score: min=68.7484  mean=497.6337  p95=1005.2126  max=1017.9012
+  raw severity     : {'Disaster': 7}
+  smoothed severity: {'Normal': 1, 'Disaster': 6}
+  XGBoost votes    : {'data_exfiltration': 5, 'heavy_transfer': 2}
+  raw votes (pre-gate): {'data_exfiltration': 5, 'heavy_transfer': 2}
+  gated (signature mismatch): 0
+  avg confidence   : 0.876
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m-4.csv
+  rows=16  windows=7  anomalous(raw)=7
+  score: min=1.4145  mean=2.4774  p95=3.6224  max=3.7383
+  raw severity     : {'High': 7}
+  smoothed severity: {'Normal': 1, 'High': 6}
+  XGBoost votes    : {'disk_failure': 7}
+  raw votes (pre-gate): {'disk_failure': 7}
+  gated (signature mismatch): 0
+  avg confidence   : 0.568
+
+[NORMAL] zabbix_Ubuntu-quannh_rawkeys_60s_15m-6.csv
+  rows=15  windows=6  anomalous(raw)=6
+  score: min=5993.7588  mean=8590.5607  p95=10167.6282  max=10241.5166
+  raw severity     : {'Disaster': 6}
+  smoothed severity: {'Normal': 1, 'Disaster': 5}
+  XGBoost votes    : {'cryptominer': 6}
+  raw votes (pre-gate): {'cryptominer': 6}
+  gated (signature mismatch): 0
+  avg confidence   : 0.457
+
+[ATTACK] zabbix6_Zabbix server_rawkeys_60s_1d.csv
+  Expected attacks : ['brute_force']
+  SKIPPED: not enough rows
+
+[ATTACK] zabbix7_Zabbix server_rawkeys_60s_1d.csv
+  Expected attacks : ['ddos_flood']
+  rows=88  windows=79  anomalous(raw)=79
+  score: min=0.8750  mean=22.0780  p95=119.0795  max=186.1491
+  raw severity     : {'Disaster': 30, 'High': 49}
+  smoothed severity: {'Normal': 1, 'Disaster': 29, 'High': 49}
+  XGBoost votes    : {'brute_force': 12, 'cryptominer': 62, 'data_exfiltration': 5}
+  raw votes (pre-gate): {'brute_force': 12, 'memory_leak': 52, 'cryptominer': 4, 'data_exfiltration': 11}
+  gated (signature mismatch): 58
+  avg confidence   : 0.532
+
+================================================================================
+SUMMARY
+================================================================================
+
+NORMAL files (4 captures, idle Ubuntu host):
+  total windows         : 27
+  smoothed FP rate      : 23/27 = 85.19%
+  (target: <10% ΓÇö these are very short 15-min snippets)
+
+ATTACK files (zabbix6=brute_force, zabbix7=ddos_flood):
+
+  zabbix7_Zabbix server_rawkeys_60s_1d.csv
+    detection rate (smoothed)         : 78/79 = 98.7%
+    XGBoost votes (whole file)        : {'brute_force': 12, 'cryptominer': 62, 'data_exfiltration': 5}
+    correct-class (whole file, in ['ddos_flood']): 0/79 = 0.0%
+    attack zone votes (windows 55-78): {'cryptominer': 15, 'data_exfiltration': 4, 'brute_force': 5}
+    correct-class (attack zone)       : 0/24 = 0.0%
+
+================================================================================

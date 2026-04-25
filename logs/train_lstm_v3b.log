@@ -1,0 +1,40 @@
+✅ Commons loaded successfully!
+✅ Synthetic Dataset Seed Module loaded successfully!
+=================================================================
+  LSTM Autoencoder v2 Training Pipeline
+=================================================================
+  Features: 21
+  Window:   10
+  Latent:   32
+  Device:   cpu
+  Output:   D:\ZabbixAIOps\ZabbixOpsML\models\finetuned_v2
+  Params:   70,773
+
+  Loading checkpoint: models\finetuned_v2\lstm_autoencoder_v2.pt
+
+=================================================================
+  Phase 2: Real Data Finetune
+=================================================================
+
+  Loading 9 real CSV files...
+    zabbix_10k.csv: 10,077 rows
+    zabbix_7k.csv: 10,012 rows
+    zabbix_Ubuntu-quannh_rawkeys_60s_10d-1.csv: 12,062 rows
+    zabbix_Ubuntu-quannh_rawkeys_60s_10d-2.csv: 10,143 rows
+    zabbix_Ubuntu-quannh_rawkeys_60s_10d-3.csv: 10,341 rows
+    zabbix_Ubuntu-quannh_rawkeys_60s_10d.csv: 11,306 rows
+    zabbix_Ubuntu-quannh_rawkeys_60s_7d-2.csv: 9,395 rows
+    zabbix_Ubuntu-quannh_rawkeys_60s_7d-4.csv: 10,080 rows
+    zabbix_Ubuntu-quannh_train_60s_7d.csv: 10,012 rows
+  Combined: 93,428 rows
+Pipeline saved to D:\ZabbixAIOps\ZabbixOpsML\models\finetuned_v2\preprocessing_pipeline_v2.pkl
+  Sequences: (93419, 10, 21)
+  Train: 79,406, Val: 14,013
+
+  Training for up to 60 epochs (patience=10)...
+   Epoch    Train Loss      Val Loss          LR  Status
+  ------------------------------------------------------------
+       1      0.168904      0.046577    3.00e-04  * best
+       2      0.166850      0.044923    3.00e-04  * best
+       3      0.165334      0.044784    3.00e-04  * best
+       5      0.161755      0.042820    3.00e-04  * best

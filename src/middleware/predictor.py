@@ -309,10 +309,21 @@ def classify_attack(
     sequences: np.ndarray,
     device: torch.device,
     feature_cols: List[str],
+    sequences_raw: Optional[np.ndarray] = None,
 ) -> List[Dict]:
     """
     Run XGBoost attack classification on anomalous windows.
 
-    Returns list of dicts with: attack_type, confidence, probabilities
+    Parameters
+    ----------
+    sequences_raw : optional ndarray with the same shape as ``sequences`` but
+        in raw (un-scaled) units. When provided, enables baseline-aware
+        signature gating that demotes predictions whose signature features
+        are not actually elevated above the normal baseline.
+
+    Returns list of dicts with: attack_type, confidence, probabilities, etc.
     """
-    return classifier.classify(lstm_model, sequences, device, feature_cols)
+    return classifier.classify(
+        lstm_model, sequences, device, feature_cols,
+        X_windows_raw=sequences_raw,
+    )

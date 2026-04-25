@@ -59,6 +59,7 @@ ATTACK_TYPES: List[str] = [
     'disk_failure',
     'heavy_transfer',
     'sql_injection',
+    'slow_http',
 ]
 
 # Base 11 features + 6 added by anh Toàn (TCP / process / auth) + 4 Apache-log
@@ -87,7 +88,9 @@ _PCT_FEATURES = {
 
 # Count features clipped to [0, large]. Used by _enforce_constraints.
 _COUNT_CAPS: Dict[str, float] = {
-    'tcp_established':         600.0,
+    # Raised tcp_established cap from 600 → 5000 because slow_http (slowloris,
+    # slowhttptest -c 3000) deliberately holds thousands of connections open.
+    'tcp_established':        5000.0,
     'tcp_syn_recv':            600.0,
     'tcp_time_wait':          3000.0,
     'proc_num':               1200.0,
@@ -357,17 +360,26 @@ def _ddos_flood_profile(spec: SystemSpec, bl: BaselineProfile) -> Dict[str, Tupl
     b = bl.means
     nic_cap = spec.nic_max_bytes_per_sec
     return {
-        'cpu_user_pct':    (22.0, 10.0),          # connection handling in userspace
-        'cpu_system_pct':  (38.0, 8.0),           # softirq packet processing (dominant)
+        # Lowered means + wider std (Apr 2026) — real small-VM DDoS captures
+        # show CPU only 10-15% user / 4-12% system at peak (not the 22/38
+        # values from a fully-loaded server). Wider std now spans both
+        # mild VM floods AND heavier-load production floods.
+        'cpu_user_pct':    (15.0, 12.0),          # 3-30% range covers mild→heavy
+        'cpu_system_pct':  (18.0, 14.0),          # 4-40% range
         'cpu_iowait_pct':  (0.2, 0.15),           # near zero — no disk bottleneck
-        'cpu_idle_pct':    (35.0, 12.0),          # some idle while packets queue
-        'mem_used_pct':    (b['mem_used_pct'] + 18, 6.0),  # conntrack + SYN backlog
-        'swap_used_pct':   (b['swap_used_pct'] + 5, 3.0),  # slight swap from mem pressure
+        'cpu_idle_pct':    (60.0, 20.0),          # often still mostly idle on small VM
+        'mem_used_pct':    (b['mem_used_pct'] + 10, 8.0),  # conntrack + SYN backlog
+        'swap_used_pct':   (b['swap_used_pct'] + 2, 3.0),  # slight swap from mem pressure
         'disk_used_pct':   (b['disk_used_pct'] + 0.2, 0.3), # FLAT — nothing stored
         'disk_read_rate':  (b['disk_read_rate'] * 0.8, 1.5), # low — no disk reads
         'disk_write_rate': (b['disk_write_rate'] * 1.5, 3.0), # journal/syslog only
-        'net_in_bytes':    (min(500_000.0, nic_cap * 0.7), 150_000.0),  # massive flood
-        'net_out_bytes':   (80_000.0, 30_000.0),   # RST/ICMP auto-responses
+        # net_in spans 5K-400K — covers brief bursts on small VMs through
+        # sustained heavier floods. Real captures peak 130-190 KB/s.
+        'net_in_bytes':    (min(120_000.0, nic_cap * 0.3), 110_000.0),
+        # net_out spans wide range: small RST/ICMP up to reflected-DDoS
+        # amplification (~600 KB/s) when target replies to every flood
+        # packet. Wide std covers both regimes.
+        'net_out_bytes':   (250_000.0, 220_000.0),
     }
 
 
@@ -728,6 +740,67 @@ def _sql_injection_profile(spec: SystemSpec, bl: BaselineProfile) -> Dict[str, T
     }
 
 
+def _slow_http_profile(spec: SystemSpec, bl: BaselineProfile) -> Dict[str, Tuple[float, float]]:
+    """Slow HTTP attack — slowloris / slowhttptest -c 3000 -H -i 10 -r 200.
+
+    Real-world forensic signature (low-and-slow connection exhaustion):
+    - The attacker opens THOUSANDS of HTTP connections and sends headers
+      one byte at a time, never finishing the request. Apache's
+      MaxClients fills up and legitimate clients are denied service.
+    - tcp_established: EXTREMELY HIGH (~3000 vs ~75 baseline) — the
+      defining signature. Connections sit half-open for minutes.
+    - tcp_syn_recv: NORMAL — handshakes complete cleanly, this is NOT
+      a SYN flood. (key differentiator from ddos_flood)
+    - tcp_time_wait: LOW — connections are HELD, not closed.
+    - net_in_bytes: VERY LOW (~2-5 KB/s) — only a trickle of partial
+      headers. (key differentiator from ddos_flood / heavy_transfer)
+    - net_out_bytes: VERY LOW — server is waiting for request body.
+    - cpu_user: LOW (~3-6 %) — attack uses almost no compute.
+    - cpu_system: SLIGHTLY ELEVATED (~5-10 %) — kernel managing many sockets.
+    - cpu_idle: HIGH (~80 %+) — server sits idle while waiting.
+    - http_req_rate: LOW — connections never complete a request, so
+      almost nothing is logged. (key differentiator from sql_injection)
+    - http_sqli_pattern_count: ~0 — no payloads.
+    - http_5xx_count: MODERATE — once MaxClients is hit, Apache
+      returns 503/500 to new connections.
+    - http_4xx_count: LOW — no malformed app params.
+    - mem_used_pct: SLIGHTLY ELEVATED — apache workers holding state.
+    - proc_num: SLIGHT INCREASE — apache spawns up to MaxClients workers.
+    - ctx_switches: ELEVATED — kernel polling many idle sockets.
+    - Disk: unchanged.
+
+    KEY DIFFERENTIATOR from ddos_flood:
+    - tcp_syn_recv is NORMAL (~110) vs ddos's 490+
+    - net_in is LOW (~5 KB/s) vs ddos's 500+ KB/s
+    - cpu_system is LOW vs ddos's 35 %
+    - http_req_rate is LOW vs ddos's 800+/min
+
+    KEY DIFFERENTIATOR from sql_injection:
+    - tcp_established is FAR higher (~3000 vs ~100) — slow_http is the
+      ONLY attack that holds 1000+ concurrent connections.
+    - http_sqli_pattern_count = 0 vs sqli's 220+/min
+    - http_req_rate is LOW vs sqli's 280+/min
+
+    KEY DIFFERENTIATOR from heavy_transfer:
+    - net_in/net_out both VERY LOW vs heavy_transfer's high net_in
+    - tcp_established 30x higher than heavy_transfer
+    """
+    b = bl.means
+    return {
+        'cpu_user_pct':    (4.5, 2.5),             # almost no compute
+        'cpu_system_pct':  (8.0, 3.0),             # kernel socket management
+        'cpu_iowait_pct':  (0.4, 0.3),             # negligible I/O
+        'cpu_idle_pct':    (82.0, 6.0),            # server is bored
+        'mem_used_pct':    (b['mem_used_pct'] + 4, 2.5),  # apache workers
+        'swap_used_pct':   (b['swap_used_pct'] + 0.3, 0.5),
+        'disk_used_pct':   (b['disk_used_pct'] + 0.1, 0.2),
+        'disk_read_rate':  (1.5, 1.0),
+        'disk_write_rate': (4.0, 2.5),             # error_log entries
+        'net_in_bytes':    (3_500.0, 1_500.0),     # ~3 KB/s trickle of partial headers
+        'net_out_bytes':   (2_500.0, 1_200.0),     # server waiting silently
+    }
+
+
 ATTACK_PROFILES = {
     'normal':             _normal_profile,
     'cryptominer':        _cryptominer_profile,
@@ -740,6 +813,7 @@ ATTACK_PROFILES = {
     'disk_failure':       _disk_failure_profile,
     'heavy_transfer':     _heavy_transfer_profile,
     'sql_injection':      _sql_injection_profile,
+    'slow_http':          _slow_http_profile,
 }
 
 
@@ -787,20 +861,36 @@ _EXTENDED_DELTAS: Dict[str, Dict[str, Tuple[float, float]]] = {
     },
 
     'ddos_flood': {
-        # SYN flood is THE signature: tcp_syn_recv explodes, established climbs
-        'tcp_syn_recv':     ( 380.0,  0.9),     # huge spike — half-open connections
-        'tcp_established':  ( 250.0,  1.2),     # flood handshakes
-        'tcp_time_wait':    ( 900.0,  1.4),     # connection churn aftermath
-        'ctx_switches':     (8000.0,  1.5),     # softirq packet processing
-        'proc_num':         (  20.0,  0.6),
+        # SYN flood is THE signature: tcp_syn_recv explodes, established climbs.
+        # Variance widened (Apr 2026) — real captures from low-traffic VMs
+        # show bursty, lower-magnitude floods (peaks 190-510 syn_recv) than
+        # the original sustained 380-mean profile. We now span 30-700.
+        'tcp_syn_recv':     ( 250.0,  3.0),     # bursty spikes — wide range
+        'tcp_established':  ( 180.0,  3.0),     # variable connection counts
+        'tcp_time_wait':    ( 600.0,  2.5),     # connection churn aftermath
+        'ctx_switches':     (5000.0,  2.0),     # softirq packet processing
+        'proc_num':         (  18.0,  1.5),
         # Floods often hit web tier too — moderate http signal as side-effect
-        'http_req_rate':    ( 800.0,  1.6),
-        'http_5xx_count':   (  60.0,  1.5),     # backend overloaded → 5xx
+        'http_req_rate':    ( 500.0,  2.5),
+        'http_5xx_count':   (  40.0,  2.0),
     },
 
     'data_exfiltration': {
-        'tcp_established':  (  20.0,  0.6),     # outbound C2 tunnel
+        # SIGNATURE: massive net_OUT via single established TLS tunnel.
+        # Sharpened (Apr 2026) — explicitly SUPPRESS tcp_syn_recv (real exfil
+        # uses one persistent C2 conn, not many half-open SYNs) and HTTP
+        # features (no public endpoint hits). This prevents the classifier
+        # from claiming exfiltration on reflected-DDoS captures whose
+        # net_out happens to be high but tcp_syn_recv > 100.
+        'tcp_syn_recv':     (-100.0,  0.3),     # near-zero, very tight (5-15)
+        'tcp_established':  (  20.0,  0.6),     # one outbound C2 tunnel
+        'tcp_time_wait':    (-150.0,  0.3),     # connections HELD open
         'ctx_switches':     ( 600.0,  0.7),
+        'http_sqli_pattern_count': (0.0, 0.3),  # no SQL payloads
+        'http_5xx_count':   (  0.0,  0.3),      # no public errors
+        'http_4xx_count':   (  0.0,  0.3),
+        'http_req_rate':    ( -8.0,  0.3),      # no HTTP traffic at all
+        'auth_fail_count':  (  0.0,  0.2),      # not auth-related
     },
 
     'ransomware': {
@@ -821,11 +911,14 @@ _EXTENDED_DELTAS: Dict[str, Dict[str, Tuple[float, float]]] = {
     },
 
     'brute_force': {
-        # AUTH BRUTE FORCE SIGNATURE: auth_fail_count is the killer feature
-        'auth_fail_count':  (  35.0,  1.4),     # 30-100 fails/min vs ~1 normal
-        'tcp_syn_recv':     (  60.0,  0.8),     # ssh handshake bursts
-        'tcp_established':  (  30.0,  0.7),
-        'ctx_switches':     (1500.0,  1.1),     # PAM auth per attempt
+        # AUTH BRUTE FORCE SIGNATURE: auth_fail_count is the killer feature.
+        # Variance widened (Apr 2026) — real Hydra captures show bursty
+        # auth.log writes (113 → 0 → 23 → 18 → 0 across consecutive minutes),
+        # so we let auth_fail_count span 5-130 and tcp_syn_recv 10-200.
+        'auth_fail_count':  (  45.0,  3.0),     # bursty 5-130 fails/min
+        'tcp_syn_recv':     (  80.0,  2.5),     # ssh handshake bursts (10-200)
+        'tcp_established':  (  40.0,  2.0),     # variable established conns
+        'ctx_switches':     (1500.0,  1.5),     # PAM auth per attempt
     },
 
     'disk_failure': {
@@ -839,16 +932,38 @@ _EXTENDED_DELTAS: Dict[str, Dict[str, Tuple[float, float]]] = {
 
     'sql_injection': {
         # SQL INJECTION SIGNATURE: HTTP-log features dominate.
-        # Calibrated for sqlmap / curl-loop attacks (~5-50 req/sec on /index.php?id=).
-        'http_sqli_pattern_count': ( 220.0, 1.3),  # huge: payload tokens in nearly every req
-        'http_5xx_count':          ( 110.0, 1.4),  # malformed SQL → app 500s
-        'http_4xx_count':          (  80.0, 1.2),  # 400/404 from invalid params
-        'http_req_rate':           ( 280.0, 1.3),  # sustained ~5 req/s = 300/min
+        # Strengthened (Apr 2026) for the curl-loop demo: ~5 req/s
+        # carrying SQL tokens against a vulnerable index.php?id=...
+        # endpoint. Pushed http_sqli_pattern_count higher and tightened
+        # variance so XGBoost has a sharper margin vs ddos_flood.
+        'http_sqli_pattern_count': ( 320.0, 1.1),  # huge: payload tokens in nearly every req
+        'http_5xx_count':          ( 140.0, 1.2),  # malformed SQL → app 500s
+        'http_4xx_count':          ( 110.0, 1.1),  # 400/404 from invalid params
+        'http_req_rate':           ( 320.0, 1.1),  # sustained ~5 req/s = 300/min
         # Side-effects on system metrics
         'tcp_established':         (  25.0, 0.7),  # apache worker connections
-        'tcp_time_wait':           ( 200.0, 1.0),  # short-lived HTTP conns churn
+        'tcp_time_wait':           ( 250.0, 1.0),  # short-lived HTTP conns churn
         'ctx_switches':            (1800.0, 1.0),  # apache worker scheduling
         'proc_num':                (  15.0, 0.5),
+    },
+
+    'slow_http': {
+        # SLOW HTTP SIGNATURE: connection-exhaustion attack.
+        # Defining feature: tcp_established is enormous because slowloris
+        # holds thousands of half-open HTTP connections. Critically,
+        # tcp_syn_recv stays NORMAL (handshakes complete cleanly) and
+        # net_in stays LOW (only trickle of partial headers).
+        'tcp_established':         (2900.0, 0.4),  # ~3000 held connections, low variance
+        'tcp_syn_recv':            ( -50.0, 0.4),  # NORMAL — not a SYN flood
+        'tcp_time_wait':           (-150.0, 0.5),  # connections HELD, not closed
+        'proc_num':                ( 120.0, 0.5),  # apache spawns up to MaxClients workers
+        'ctx_switches':            (4500.0, 0.8),  # kernel polls many idle sockets
+        # HTTP-log features stay LOW (key differentiator from sql_injection):
+        'http_sqli_pattern_count': (   0.0, 1.0),  # no payloads at all
+        'http_req_rate':           ( -10.0, 0.4),  # almost nothing logged (requests never finish)
+        'http_5xx_count':          (  35.0, 1.0),  # 503 once MaxClients exhausted
+        'http_4xx_count':          (   2.0, 0.6),  # negligible
+        'auth_fail_count':         (   0.0, 0.3),  # not auth-related
     },
 }
 
@@ -1001,6 +1116,25 @@ CORRELATION_OVERRIDES: Dict[str, Dict[Tuple[str, str], float]] = {
         ('http_sqli_pattern_count', 'tcp_syn_recv'):    -0.10,  # NOT a SYN flood
         ('http_sqli_pattern_count', 'auth_fail_count'): -0.05,  # NOT brute-force
     },
+
+    'slow_http': {
+        # KEY: tcp_established is the dominant feature, completely
+        # decoupled from network throughput (the whole point of the attack)
+        ('tcp_established', 'proc_num'):         0.75,   # apache spawns workers per conn
+        ('tcp_established', 'mem_used_pct'):     0.55,   # workers consume RAM
+        ('tcp_established', 'ctx_switches'):     0.60,   # kernel polls many sockets
+        ('tcp_established', 'http_5xx_count'):   0.45,   # MaxClients → 503s
+        # KEY differentiators — the unique slow_http fingerprint:
+        ('tcp_established', 'net_in_bytes'):    -0.30,   # high conns, ZERO traffic
+        ('tcp_established', 'net_out_bytes'):   -0.30,   # server silent
+        ('tcp_established', 'tcp_syn_recv'):    -0.05,   # NOT a SYN flood
+        ('tcp_established', 'cpu_user_pct'):    -0.20,   # NOT compute-heavy
+        ('tcp_established', 'cpu_idle_pct'):     0.40,   # server idle while choked
+        ('tcp_established', 'http_req_rate'):   -0.40,   # conns never complete a request
+        ('tcp_established', 'tcp_time_wait'):   -0.25,   # conns HELD not closed
+        # http_* features stay near zero — break their normal correlations
+        ('http_sqli_pattern_count', 'http_req_rate'):   0.05,
+    },
 }
 
 
@@ -1017,9 +1151,14 @@ TEMPORAL_PATTERNS: Dict[str, Dict[str, str]] = {
         'net_out_bytes': 'oscillating',                # periodic share submissions
     },
     'ddos_flood':        {
-        'net_in_bytes': 'sudden_spike',                # flood hits suddenly
-        'net_out_bytes': 'sudden_spike',               # RST responses follow
-        'cpu_system_pct': 'sudden_spike',              # kernel softirq spikes with packets
+        # Real low-traffic captures show bursty floods (1-3 spike minutes
+        # within a 10-minute window), not sustained saturation. Use
+        # bursty_spike for the network-side signals.
+        'net_in_bytes': 'bursty_spike',                # bursty flood spikes
+        'net_out_bytes': 'bursty_spike',               # RST responses follow
+        'cpu_system_pct': 'bursty_spike',              # kernel softirq spikes with packets
+        'tcp_syn_recv': 'bursty_spike',                # SYN flood is sparse spikes
+        'tcp_established': 'bursty_spike',
         'mem_used_pct': 'ramp_up',                     # conntrack table fills gradually
     },
     'data_exfiltration': {
@@ -1054,11 +1193,17 @@ TEMPORAL_PATTERNS: Dict[str, Dict[str, str]] = {
         'net_out_bytes': 'ramp_down',                  # TCP stack can't send
     },
     'brute_force':       {
-        'net_in_bytes': 'oscillating',                 # rhythmic login attempts
-        'net_out_bytes': 'oscillating',                # responses follow requests
+        # Real Hydra/Medusa captures show 113 fails one minute, 0 the next.
+        # bursty_spike on auth_fail and tcp matches that better than smooth
+        # oscillation; keep oscillating for disk/cpu since logging is steadier.
+        'auth_fail_count': 'bursty_spike',             # sparse high-fail minutes
+        'tcp_syn_recv':    'bursty_spike',             # bursty handshake spikes
+        'tcp_established': 'bursty_spike',
+        'net_in_bytes': 'bursty_spike',                # rhythmic login bursts
+        'net_out_bytes': 'bursty_spike',
         'disk_write_rate': 'oscillating',              # logging synced with attempts
         'cpu_system_pct': 'oscillating',               # PAM auth per attempt
-        'disk_read_rate': 'oscillating',               # /etc/shadow reads per attempt
+        'disk_read_rate': 'oscillating',
     },
     'disk_failure':      {
         'cpu_iowait_pct': 'ramp_up',                  # worsens as disk degrades
@@ -1084,6 +1229,16 @@ TEMPORAL_PATTERNS: Dict[str, Dict[str, str]] = {
         'http_4xx_count':          'ramp_up',
         'tcp_time_wait':           'ramp_up',          # connection churn builds
         'net_in_bytes':            'sudden_spike',     # payloads start flowing
+    },
+    'slow_http':         {
+        # Connections accumulate gradually as slowloris opens new ones
+        # while keeping old ones alive (via -i 10s drip-feed).
+        'tcp_established': 'ramp_up',                  # builds over minutes
+        'proc_num':        'ramp_up',                  # apache workers spawn
+        'mem_used_pct':    'ramp_up',                  # workers consume RAM
+        'ctx_switches':    'ramp_up',                  # kernel pressure builds
+        'http_5xx_count':  'ramp_up',                  # 503s once MaxClients hits
+        'cpu_idle_pct':    'steady',                   # server stays idle throughout
     },
 }
 
@@ -1194,6 +1349,17 @@ def _apply_temporal(
         freq = rng.uniform(3.0, 6.0)
         osc = 0.5 + 0.5 * np.sin(np.linspace(phase, phase + freq * np.pi, n))
         return values * osc
+    if pattern == 'bursty_spike':
+        # Real attacks captured at 60s intervals are mostly-baseline with
+        # 1-3 sharp spike timesteps (e.g. SSH brute_force auth.log shows
+        # 113 fails one minute, 0 the next, 23 a minute later). Models the
+        # "sparse high-intensity moments inside an otherwise quiet window".
+        scale = np.full(n, rng.uniform(0.02, 0.15))   # quiet baseline level
+        n_spikes = int(rng.integers(1, max(2, n // 3) + 1))
+        spike_idx = rng.choice(n, size=min(n_spikes, n), replace=False)
+        for i in spike_idx:
+            scale[i] = rng.uniform(0.7, 1.3)          # sharp spike
+        return values * scale
     return values
 
 
@@ -1396,6 +1562,59 @@ def generate_attack_windows(
             else:
                 means[feat] = base_mean
             stds_dict[feat] = base_std * (0.8 + 0.4 * scale)
+
+        # ── DDoS sub-flavor (Apr 2026) ───────────────────────────────
+        # Real-world DDoS comes in three main shapes:
+        #   (a) ingress flood     — net_in spikes, net_out is just ACKs (33%)
+        #   (b) reflected/RST     — net_out spikes, net_in moderate    (33%)
+        #   (c) HTTP / L7 flood   — tcp_established + http_req_rate spike
+        #                            but net_in/out stay near baseline. This is
+        #                            what `ab`/`wrk`/`siege` traffic looks like
+        #                            on Zabbix metrics — observed in real
+        #                            captures Apr 25 2026.                (34%)
+        # We pick one per window so the model learns ALL three patterns and
+        # all are protected by the hard-override rule at predict time.
+        if attack_type == 'ddos_flood':
+            r = rng.random()
+            if r < 0.34:
+                # (a) ingress-heavy: damp net_out, keep net_in strong
+                means['net_out_bytes'] = baseline.means['net_out_bytes'] * 1.5
+                stds_dict['net_out_bytes'] *= 0.4
+            elif r < 0.67:
+                # (b) reflected-heavy: damp net_in, push net_out
+                means['net_in_bytes'] = baseline.means['net_in_bytes'] * 1.8
+                stds_dict['net_in_bytes'] *= 0.4
+                means['net_out_bytes'] = max(means['net_out_bytes'],
+                                              350_000.0)
+            else:
+                # (c) HTTP / L7 flood — calibrated against captured
+                # Ubuntu-quannh4 ddos run (20260425_132215):
+                #   tcp_established: 55 → ~353 (max ~470)
+                #   http_req_rate:   8 → ~2154 (max ~9594)
+                #   tcp_time_wait:   253 → ~1034
+                #   net.if.in/out:   stay near baseline (~3-6 KB)
+                #   cpu_idle drops via cpu_system bump
+                means['net_in_bytes'] = baseline.means['net_in_bytes'] * 1.4
+                means['net_out_bytes'] = baseline.means['net_out_bytes'] * 1.3
+                stds_dict['net_in_bytes'] *= 0.4
+                stds_dict['net_out_bytes'] *= 0.4
+                # damp tcp_syn_recv — L7 floods complete handshake
+                means['tcp_syn_recv'] = max(
+                    baseline.means.get('tcp_syn_recv', 110.0) * 0.5, 10.0)
+                stds_dict['tcp_syn_recv'] *= 0.3
+                # boost established + time_wait + req_rate
+                means['tcp_established'] = 350.0
+                stds_dict['tcp_established'] *= 0.6
+                means['tcp_time_wait'] = 1000.0
+                stds_dict['tcp_time_wait'] *= 0.6
+                means['http_req_rate'] = 2000.0
+                stds_dict['http_req_rate'] *= 1.5
+                means['http_5xx_count'] = 60.0
+                # cpu_idle drops to ~30% via cpu_system rising
+                means['cpu_system_pct'] = 35.0
+                stds_dict['cpu_system_pct'] *= 0.6
+                means['cpu_idle_pct'] = 32.0
+                stds_dict['cpu_idle_pct'] *= 0.6
 
         # Diurnal shift
         means = _diurnal_shift(means, hour)

@@ -1,4 +1,5 @@
 {
+  "version": "v8",
   "n_features": 21,
   "window_size": 10,
   "latent_dim": 32,
@@ -132,116 +133,40 @@
     "brute_force",
     "disk_failure",
     "heavy_transfer",
-    "sql_injection"
+    "sql_injection",
+    "slow_http"
   ],
-  "samples_per_class": 1500,
-  "test_accuracy": 1.0,
-  "test_min_confidence": 0.4072125554084778,
-  "test_mean_confidence": 0.9978546500205994,
-  "best_iteration": 219,
-  "training_time_sec": 11.6,
-  "classification_report": {
-    "normal": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "cryptominer": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "ddos_flood": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "data_exfiltration": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "ransomware": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "memory_leak": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "fork_bomb": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "brute_force": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "disk_failure": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "heavy_transfer": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "sql_injection": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 225.0
-    },
-    "accuracy": 1.0,
-    "macro avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 2475.0
-    },
-    "weighted avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 2475.0
-    }
-  },
+  "samples_per_class_synthetic": 1500,
+  "real_train_size_pre_upsample": 652,
+  "real_train_size_post_upsample": 3260,
+  "real_test_size": 218,
+  "real_test_accuracy": 0.9954128440366973,
+  "real_test_mean_confidence": 0.9926223158836365,
+  "syn_test_accuracy": 1.0,
+  "syn_test_mean_confidence": 0.9988280534744263,
+  "best_iteration": 466,
   "multi_seed_robustness": [
     {
       "seed": 101,
       "accuracy": 1.0,
-      "mean_conf": 0.9978489279747009,
+      "mean_conf": 0.9989168047904968,
       "n_wrong": 0
     },
     {
       "seed": 202,
       "accuracy": 1.0,
-      "mean_conf": 0.9983875155448914,
+      "mean_conf": 0.9987205862998962,
       "n_wrong": 0
     },
     {
       "seed": 303,
       "accuracy": 1.0,
-      "mean_conf": 0.9987829923629761,
+      "mean_conf": 0.9989179372787476,
       "n_wrong": 0
     }
   ],
   "avg_robustness_accuracy": 1.0,
+  "real_upsample_factor": 5,
   "feature_extraction": {
     "use_latent": true,
     "use_errors": true,

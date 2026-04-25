@@ -1,0 +1,19 @@
+﻿Pipeline loaded from models\finetuned_v2\preprocessing_pipeline_v2.pkl
+Thresholds W/H/D = 0.1684 / 0.7397 / 4.4744
+
+Loading 9 calibration CSVs ...
+  zabbix_10k.csv                                          n=10068  mean=0.4511  p95=0.9247  p99=4.2434  max=148.0740
+  zabbix_7k.csv                                           n=10003  mean=0.0206  p95=0.0604  p99=0.1953  max=1.5168
+  zabbix_Ubuntu-quannh_rawkeys_60s_10d-1.csv              n=12053  mean=0.0506  p95=0.1640  p99=0.7386  max=4.0657
+  zabbix_Ubuntu-quannh_rawkeys_60s_10d-2.csv              n=10134  mean=0.0280  p95=0.0818  p99=0.3314  max=2.7208
+  zabbix_Ubuntu-quannh_rawkeys_60s_10d-3.csv              n=10332  mean=0.0270  p95=0.0816  p99=0.3362  max=2.5600
+  zabbix_Ubuntu-quannh_rawkeys_60s_10d.csv                n=11297  mean=0.0223  p95=0.0771  p99=0.2045  max=0.8336
+  zabbix_Ubuntu-quannh_rawkeys_60s_7d-2.csv               n= 9386  mean=0.0264  p95=0.0813  p99=0.3243  max=2.9431
+  zabbix_Ubuntu-quannh_rawkeys_60s_7d-4.csv               n=10071  mean=0.0373  p95=0.1450  p99=0.2429  max=0.8888
+  zabbix_Ubuntu-quannh_train_60s_7d.csv                   n=10003  mean=0.0206  p95=0.0604  p99=0.1953  max=1.5168
+
+Total windows: 93347
+Severity distribution: {'Normal': 88730, 'Warning': 3717, 'High': 806, 'Disaster': 94}
+Raw 'anomalous' rate (assuming all normal): 4617/93347 = 4.95%
+  Expected by calibration design: ~5% (p95 threshold)
+  Combined: mean=0.0750  p50=0.0120  p95=0.1666  p99=0.7103  p99.9=4.4767

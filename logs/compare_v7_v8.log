@@ -1,0 +1,109 @@
+﻿Γ£à Commons loaded successfully!
+Γ£à Synthetic Dataset Seed Module loaded successfully!
+================================================================================
+  XGBoost v7  vs  v8  performance comparison
+================================================================================
+Pipeline loaded from D:\ZabbixAIOps\ZabbixOpsML\models\finetuned_v2\preprocessing_pipeline_v2.pkl
+
+[1/3] Generating synthetic test set (seed=42, 15% holdout)...
+  Synthetic test: 2700 windows
+
+[2/3] Generating robustness test sets (seeds 101/202/303)...
+  Robustness sets: 3 ├ù 3600 windows
+
+[3/3] Loading real captures...
+  Real CSV: 966 rows ΓåÆ 922 after normal-bleed filter (44 dropped)
+  Real windows: 870  per-class: Counter({'sql_injection': 410, 'normal': 188, 'brute_force': 148, 'ddos_flood': 124})
+  Real windows: 870
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  Loading model: v7
+
+[v7] Synthetic test (12 classes, n=2700):
+  acc=99.96%  mean_conf=0.9989  latency=6.8 ┬╡s/window
+[v7] Robustness (3 fresh seeds): avg_acc=100.00%  (per-seed: ['100.00%', '100.00%', '100.00%'])
+
+[v7] Real captured (n=870):  acc=20.57%  mean_conf=0.6730
+               precision    recall  f1-score   support
+
+       normal     0.0000    0.0000    0.0000       188
+   ddos_flood     1.0000    0.1452    0.2535       124
+  brute_force     0.9722    0.9459    0.9589       148
+sql_injection     1.0000    0.0512    0.0974       410
+
+    micro avg     0.9781    0.2057    0.3400       870
+    macro avg     0.7431    0.2856    0.3275       870
+ weighted avg     0.7792    0.2057    0.2452       870
+
+  Confusion matrix (rows=truth, cols=pred):
+           normal ddos_flo brute_fo sql_inje
+    normal        0        0        0        0
+  ddos_flo        0       18        1        0
+  brute_fo        0        0      140        0
+  sql_inje        0        0        3       21
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  Loading model: v8
+
+[v8] Synthetic test (12 classes, n=2700):
+  acc=99.96%  mean_conf=0.9991  latency=9.2 ┬╡s/window
+[v8] Robustness (3 fresh seeds): avg_acc=100.00%  (per-seed: ['100.00%', '100.00%', '100.00%'])
+
+[v8] Real captured (n=870):  acc=99.89%  mean_conf=0.9977
+               precision    recall  f1-score   support
+
+       normal     0.9947    1.0000    0.9973       188
+   ddos_flood     1.0000    1.0000    1.0000       124
+  brute_force     1.0000    0.9932    0.9966       148
+sql_injection     1.0000    1.0000    1.0000       410
+
+     accuracy                         0.9989       870
+    macro avg     0.9987    0.9983    0.9985       870
+ weighted avg     0.9989    0.9989    0.9989       870
+
+  Confusion matrix (rows=truth, cols=pred):
+           normal ddos_flo brute_fo sql_inje
+    normal      188        0        0        0
+  ddos_flo        0      124        0        0
+  brute_fo        1        0      147        0
+  sql_inje        0        0        0      410
+
+================================================================================
+  SIDE-BY-SIDE SUMMARY
+================================================================================
+
+Accuracy (%):
+model               v7      v8
+label                         
+real_full        20.57   99.89
+rob_seed_101    100.00  100.00
+rob_seed_202    100.00  100.00
+rob_seed_303    100.00  100.00
+synthetic_test   99.96   99.96
+
+Mean confidence:
+model               v7      v8
+label                         
+real_full       0.6730  0.9977
+rob_seed_101    0.9984  0.9989
+rob_seed_202    0.9983  0.9987
+rob_seed_303    0.9983  0.9989
+synthetic_test  0.9989  0.9991
+
+Latency (┬╡s / window):
+model             v7     v8
+label                      
+real_full       9.75  20.46
+rob_seed_101    6.09   8.83
+rob_seed_202    5.79   8.39
+rob_seed_303    6.27  12.15
+synthetic_test  6.84   9.25
+
+================================================================================
+  VERDICT
+================================================================================
+  Synthetic test : v7=99.96%  v8=99.96%   ╬ö = +0.00 pp
+  Real captured  : v7=20.57%  v8=99.89%   ╬ö = +79.31 pp
+  Robustness avg : v7=100.00%  v8=100.00%   ╬ö = +0.00 pp
+
+  Detail saved to: D:\ZabbixAIOps\ZabbixOpsML\logs\compare_v7_v8.json

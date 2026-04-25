@@ -1,0 +1,72 @@
+﻿Γ£à Commons loaded successfully!
+Γ£à Synthetic Dataset Seed Module loaded successfully!
+==============================================================================
+  ZabbixAIOps ΓÇö Current Model Performance (LSTM v2 + XGBoost v2)
+==============================================================================
+  features=21  window=10  device=cpu
+  thresholds W/H/D = 0.168 / 0.740 / 4.474
+  XGB classes (12): ['normal', 'cryptominer', 'ddos_flood', 'data_exfiltration', 'ransomware', 'memory_leak', 'fork_bomb', 'brute_force', 'disk_failure', 'heavy_transfer', 'sql_injection', 'slow_http']
+
+  Generating 200 samples/class (seed=4242) ...
+  dataset: X=(2400, 10, 21)  classes=12: ['normal', 'cryptominer', 'ddos_flood', 'data_exfiltration', 'ransomware', 'memory_leak', 'fork_bomb', 'brute_force', 'disk_failure', 'heavy_transfer', 'sql_injection', 'slow_http']
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  Stage 1: LSTM Anomaly Detection (binary)
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  TP=2200  FN=0  FP=200  TN=0
+  accuracy=0.9167  precision=0.9167  recall=1.0000  f1=0.9565
+  scores: min=2.810  mean=3738.978  p95=30404.019  max=66516.898
+
+  Severity distribution per class:
+  class                   Normal  Warning   High  Disaster
+  normal                       0        0      4       196
+  cryptominer                  0        0      4       196
+  ddos_flood                   0        0      0       200
+  data_exfiltration            0        0      0       200
+  ransomware                   0        0      0       200
+  memory_leak                  0        0      0       200
+  fork_bomb                    0        0      0       200
+  brute_force                  0        0      0       200
+  disk_failure                 0        0      0       200
+  heavy_transfer               0        0      0       200
+  sql_injection                0        0      0       200
+  slow_http                    0        0      0       200
+
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  Stage 2: XGBoost Attack Classification (all windows)
+ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+                   precision    recall  f1-score   support
+
+           normal     1.0000    1.0000    1.0000       200
+      cryptominer     1.0000    1.0000    1.0000       200
+       ddos_flood     1.0000    1.0000    1.0000       200
+data_exfiltration     1.0000    1.0000    1.0000       200
+       ransomware     0.9950    1.0000    0.9975       200
+      memory_leak     1.0000    1.0000    1.0000       200
+        fork_bomb     1.0000    1.0000    1.0000       200
+      brute_force     1.0000    1.0000    1.0000       200
+     disk_failure     1.0000    1.0000    1.0000       200
+   heavy_transfer     1.0000    0.9950    0.9975       200
+    sql_injection     1.0000    1.0000    1.0000       200
+        slow_http     1.0000    1.0000    1.0000       200
+
+         accuracy                         0.9996      2400
+        macro avg     0.9996    0.9996    0.9996      2400
+     weighted avg     0.9996    0.9996    0.9996      2400
+
+  mean confidence: 0.9987  min=0.3288  p05=0.9984
+
+  Confusion matrix (rows=true, cols=pred):
+                         normal cryptomi ddos_flo data_exf ransomwa memory_l fork_bom brute_fo disk_fai heavy_tr sql_inje slow_htt
+                normal      200        0        0        0        0        0        0        0        0        0        0        0
+           cryptominer        0      200        0        0        0        0        0        0        0        0        0        0
+            ddos_flood        0        0      200        0        0        0        0        0        0        0        0        0
+     data_exfiltration        0        0        0      200        0        0        0        0        0        0        0        0
+            ransomware        0        0        0        0      200        0        0        0        0        0        0        0
+           memory_leak        0        0        0        0        0      200        0        0        0        0        0        0
+             fork_bomb        0        0        0        0        0        0      200        0        0        0        0        0
+           brute_force        0        0        0        0        0        0        0      200        0        0        0        0
+          disk_failure        0        0        0        0        0        0        0        0      200        0        0        0
+        heavy_transfer        0        0        0        0        1        0        0        0        0      199        0        0
+         sql_injection        0        0        0        0        0        0        0        0        0        0      200        0
+             slow_http        0        0        0        0        0        0        0        0        0        0        0      200

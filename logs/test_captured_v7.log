@@ -1,0 +1,85 @@
+﻿================================================================================
+Captured-Attack Real-Data Test (XGB v7 + LSTM v2)
+  Thresholds W/H/D : 0.1684 / 0.7397 / 4.4744
+  XGB classes      : 12
+================================================================================
+
+[20260425_051907] host=Ubuntu-quannh4  file=Ubuntu-quannh4_all.csv
+    salvage: 88 rows ΓåÆ 53 clean (60.2% kept)
+    using native 2s cadence: 53 rows  labels={'normal': np.int64(53)}
+      [normal      ] rows= 53 windows= 44  anom= 44/ 44  smoothed_sev={'Normal': 1, 'Disaster': 43}
+                    XGB votes (post-gate): {'uncertain': 44}
+                    raw votes:             {'data_exfiltration': 44}  gated=44
+                    expected='normal'  correct=0/44 = 0.0%  avg_conf=0.245
+
+[20260425_051907] host=Ubuntu-quannh  file=Ubuntu-quannh_all.csv
+    salvage: 225 rows ΓåÆ 135 clean (60.0% kept)
+    using native 2s cadence: 135 rows  labels={'normal': np.int64(135)}
+      [normal      ] rows=135 windows=126  anom=126/126  smoothed_sev={'Normal': 1, 'High': 125}
+                    XGB votes (post-gate): {'cryptominer': 126}
+                    raw votes:             {'cryptominer': 126}  gated=0
+                    expected='normal'  correct=0/126 = 0.0%  avg_conf=0.936
+
+[20260425_124302] host=Ubuntu-quannh4  file=Ubuntu-quannh4_all.csv
+    salvage: 298 rows ΓåÆ 51 clean (17.1% kept)
+    using native 2s cadence: 51 rows  labels={'normal': np.int64(51)}
+      [normal      ] rows= 51 windows= 42  anom= 42/ 42  smoothed_sev={'Normal': 1, 'Disaster': 41}
+                    XGB votes (post-gate): {'uncertain': 42}
+                    raw votes:             {'data_exfiltration': 42}  gated=42
+                    expected='normal'  correct=0/42 = 0.0%  avg_conf=0.247
+
+[20260425_124302] host=Ubuntu-quannh  file=Ubuntu-quannh_all.csv
+    salvage: 767 rows ΓåÆ 224 clean (29.2% kept)
+    using native 2s cadence: 224 rows  labels={'normal': np.int64(224)}
+      [normal      ] rows=224 windows=215  anom=215/215  smoothed_sev={'Normal': 1, 'Disaster': 214}
+                    XGB votes (post-gate): {'data_exfiltration': 215}
+                    raw votes:             {'data_exfiltration': 215}  gated=0
+                    expected='normal'  correct=0/215 = 0.0%  avg_conf=0.782
+
+[20260425_130442] host=Ubuntu-quannh4  file=Ubuntu-quannh4_all.csv
+    salvage: 292 rows ΓåÆ 142 clean (48.6% kept)
+    using native 2s cadence: 142 rows  labels={'normal': np.int64(105), 'sqli': np.int64(37)}
+      [normal      ] rows=105 windows= 96  anom= 96/ 96  smoothed_sev={'Normal': 1, 'Disaster': 95}
+                    XGB votes (post-gate): {'brute_force': 26, 'data_exfiltration': 44, 'uncertain': 26}
+                    raw votes:             {'brute_force': 26, 'data_exfiltration': 70}  gated=26
+                    expected='normal'  correct=0/96 = 0.0%  avg_conf=0.625
+      [sqli        ] rows= 37 windows= 28  anom= 28/ 28  smoothed_sev={'Normal': 1, 'Disaster': 27}
+                    XGB votes (post-gate): {'uncertain': 28}
+                    raw votes:             {'data_exfiltration': 28}  gated=28
+                    expected='sql_injection'  correct=0/28 = 0.0%  avg_conf=0.251
+
+[20260425_130442] host=Ubuntu-quannh  file=Ubuntu-quannh_all.csv
+    salvage: 762 rows ΓåÆ 134 clean (17.6% kept)
+    using native 2s cadence: 134 rows  labels={'normal': np.int64(134)}
+      [normal      ] rows=134 windows=125  anom=125/125  smoothed_sev={'Normal': 1, 'Disaster': 124}
+                    XGB votes (post-gate): {'data_exfiltration': 113, 'cryptominer': 12}
+                    raw votes:             {'data_exfiltration': 113, 'cryptominer': 12}  gated=0
+                    expected='normal'  correct=0/125 = 0.0%  avg_conf=0.646
+
+[20260425_132215] host=Ubuntu-quannh4  file=Ubuntu-quannh4_all.csv
+    salvage: 289 rows ΓåÆ 123 clean (42.6% kept)
+    using native 2s cadence: 123 rows  labels={'normal': np.int64(69), 'ddos': np.int64(54)}
+      [normal      ] rows= 69 windows= 60  anom= 60/ 60  smoothed_sev={'Normal': 1, 'Disaster': 59}
+                    XGB votes (post-gate): {'uncertain': 60}
+                    raw votes:             {'data_exfiltration': 60}  gated=60
+                    expected='normal'  correct=0/60 = 0.0%  avg_conf=0.252
+      [ddos        ] rows= 54 windows= 45  anom= 45/ 45  smoothed_sev={'Normal': 1, 'Disaster': 44}
+                    XGB votes (post-gate): {'uncertain': 15, 'slow_http': 6, 'cryptominer': 3, 'ddos_flood': 3, 'sql_injection': 18}
+                    raw votes:             {'data_exfiltration': 16, 'brute_force': 1, 'slow_http': 4, 'cryptominer': 11, 'ddos_flood': 7, 'sql_injection': 6}  gated=17
+                    expected='ddos_flood'  correct=3/45 = 6.7%  avg_conf=0.583
+
+[20260425_132215] host=Ubuntu-quannh  file=Ubuntu-quannh_all.csv
+    salvage: 753 rows ΓåÆ 177 clean (23.5% kept)
+    using native 2s cadence: 177 rows  labels={'normal': np.int64(177)}
+      [normal      ] rows=177 windows=168  anom=168/168  smoothed_sev={'Normal': 1, 'Disaster': 167}
+                    XGB votes (post-gate): {'data_exfiltration': 163, 'cryptominer': 5}
+                    raw votes:             {'data_exfiltration': 163, 'cryptominer': 5}  gated=0
+                    expected='normal'  correct=0/168 = 0.0%  avg_conf=0.740
+
+================================================================================
+SUMMARY (attack windows only, post-gate, across all captures)
+================================================================================
+  ddos_flood      correct=  3/ 45 = 6.7%
+  sql_injection   correct=  0/ 28 = 0.0%
+  TOTAL           correct=3/73 = 4.1%
+================================================================================

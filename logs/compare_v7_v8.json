@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "model": "v7",
+      "label": "synthetic_test",
+      "n": 2700,
+      "accuracy": 0.9996296296296296,
+      "mean_conf": 0.9988837242126465,
+      "min_conf": 0.7564505338668823,
+      "latency_ms_total": 18.455320000066422,
+      "latency_us_per_window": 6.8353037037283055
+    },
+    {
+      "model": "v7",
+      "label": "rob_seed_101",
+      "n": 3600,
+      "accuracy": 1.0,
+      "mean_conf": 0.9983536601066589,
+      "min_conf": 0.28679412603378296,
+      "latency_ms_total": 21.909859997686,
+      "latency_us_per_window": 6.086072221579444
+    },
+    {
+      "model": "v7",
+      "label": "rob_seed_202",
+      "n": 3600,
+      "accuracy": 1.0,
+      "mean_conf": 0.9983320832252502,
+      "min_conf": 0.3206419348716736,
+      "latency_ms_total": 20.84457999735605,
+      "latency_us_per_window": 5.790161110376681
+    },
+    {
+      "model": "v7",
+      "label": "rob_seed_303",
+      "n": 3600,
+      "accuracy": 1.0,
+      "mean_conf": 0.998289167881012,
+      "min_conf": 0.1893026977777481,
+      "latency_ms_total": 22.582699998747557,
+      "latency_us_per_window": 6.272972221874322
+    },
+    {
+      "model": "v7",
+      "label": "real_full",
+      "n": 870,
+      "accuracy": 0.2057471264367816,
+      "mean_conf": 0.67304527759552,
+      "min_conf": 0.16789977252483368,
+      "latency_ms_total": 8.4811400010949,
+      "latency_us_per_window": 9.748436782867701
+    },
+    {
+      "model": "v8",
+      "label": "synthetic_test",
+      "n": 2700,
+      "accuracy": 0.9996296296296296,
+      "mean_conf": 0.9991025328636169,
+      "min_conf": 0.7780117392539978,
+      "latency_ms_total": 24.96975999965798,
+      "latency_us_per_window": 9.248059259132587
+    },
+    {
+      "model": "v8",
+      "label": "rob_seed_101",
+      "n": 3600,
+      "accuracy": 1.0,
+      "mean_conf": 0.9989168047904968,
+      "min_conf": 0.33773696422576904,
+      "latency_ms_total": 31.794099995750003,
+      "latency_us_per_window": 8.831694443263888
+    },
+    {
+      "model": "v8",
+      "label": "rob_seed_202",
+      "n": 3600,
+      "accuracy": 1.0,
+      "mean_conf": 0.9987205862998962,
+      "min_conf": 0.4072091281414032,
+      "latency_ms_total": 30.21965999796521,
+      "latency_us_per_window": 8.39434999943478
+    },
+    {
+      "model": "v8",
+      "label": "rob_seed_303",
+      "n": 3600,
+      "accuracy": 1.0,
+      "mean_conf": 0.9989179372787476,
+      "min_conf": 0.5290734171867371,
+      "latency_ms_total": 43.7526399968192,
+      "latency_us_per_window": 12.153511110227555
+    },
+    {
+      "model": "v8",
+      "label": "real_full",
+      "n": 870,
+      "accuracy": 0.9988505747126437,
+      "mean_conf": 0.9977282881736755,
+      "min_conf": 0.4385862648487091,
+      "latency_ms_total": 17.795939999632537,
+      "latency_us_per_window": 20.45510344785349
+    }
+  ]
+}

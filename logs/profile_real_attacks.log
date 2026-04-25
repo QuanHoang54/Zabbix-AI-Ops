@@ -1,0 +1,124 @@
+﻿Found 4 runs:
+  20260425_051907  attack=brute_force
+  20260425_124302  attack=brute_force
+  20260425_130442  attack=sqli
+  20260425_132215  attack=ddos
+
+[20260425_051907] attack=brute_force
+  [skip] Ubuntu-quannh4: no attack phase
+  [skip] Ubuntu-quannh: no attack phase
+  wrote data\captured\_profiles\brute_force_20260425_051907.json
+
+[20260425_124302] attack=brute_force
+  Ubuntu-quannh4: norm=156 atk=142  top-lift columns:
+    lift=+12267016.11  vm.memory.size[total]                   norm ╬╝=     10.04  atk ╬╝=281504355.11  atk max=2164064256.0
+    lift=+3865241.28  system.cpu.util[,user]                  norm ╬╝=    305.24  atk ╬╝=3275548094.69  atk max=21377269760.0
+    lift=+2017168.63  net.tcp.count[,ESTABLISHED]             norm ╬╝=     89.18  atk ╬╝=274318009.65  atk max=2164064256.0
+    lift=+145127.04  apache.5xx.count                        norm ╬╝=   1114.51  atk ╬╝=391780074.41  atk max=1739444224.0
+    lift=  +17.39  vfs.dev.read.rate[sda]                  norm ╬╝=      0.01  atk ╬╝=      0.28  atk max=2.4629979704457905
+    lift=  +14.20  apache.4xx.count                        norm ╬╝=     26.99  atk ╬╝=    466.65  atk max=2784.0
+    lift=   +2.54  apache.req.rate                         norm ╬╝=602351119.88  atk ╬╝=2709802560.29  atk max=21377343488.0
+    lift=   +2.11  system.cpu.switches                     norm ╬╝=   1675.21  atk ╬╝=   1777.64  atk max=1797.8818198884965
+  Ubuntu-quannh: norm=405 atk=362  top-lift columns:
+    lift=+105694.62  system.cpu.util[,user]                  norm ╬╝=   2336.60  atk ╬╝=751019524.27  atk max=1012170752.0
+    lift=+20966.37  vfs.fs.size[/,pused]                    norm ╬╝=     29.76  atk ╬╝= 223885.10  atk max=1948536.0
+    lift=  +15.59  auth.fail.count                         norm ╬╝=208659748.35  atk ╬╝=8811443544.25  atk max=23454199808.0
+    lift=  +12.17  system.swap.size[,total]                norm ╬╝=399550352.54  atk ╬╝=8746814201.37  atk max=23454089216.0
+    lift=   +1.75  system.swap.size[,free]                 norm ╬╝=1262285481.88  atk ╬╝=3339992158.72  atk max=23454089216.0
+    lift=   -1.18  vfs.fs.size[/,used]                     norm ╬╝=13657753048.81  atk ╬╝=731843634.67  atk max=1630662656.0
+    lift=   -0.74  vm.memory.size[total]                   norm ╬╝=5258901787.44  atk ╬╝=324073927.68  atk max=1608503296.0
+    lift=   -0.50  system.cpu.util[,iowait]                norm ╬╝=      0.52  atk ╬╝=      0.21  atk max=0.550996
+  wrote data\captured\_profiles\brute_force_20260425_124302.json
+
+[20260425_130442] attack=sqli
+  Ubuntu-quannh4: norm=156 atk=136  top-lift columns:
+    lift=    +inf  system.swap.size[,total]                norm ╬╝=2164064256.00  atk ╬╝=2243948544.00  atk max=None
+    lift=    +inf  vfs.dev.read.rate[sda]                  norm ╬╝=      0.00  atk ╬╝=      0.01  atk max=0.0498764728963977
+    lift=+3985240686.59  system.cpu.util[,idle]                  norm ╬╝=     89.71  atk ╬╝=9085632253.25  atk max=21378002944.0
+    lift=+1225437.64  net.if.in["ens33"]                      norm ╬╝=   6043.93  atk ╬╝=5030112408.29  atk max=21378023424.0
+    lift= -144.20  vm.memory.size[total]                   norm ╬╝=1738952960.00  atk ╬╝=1174596282.18  atk max=1748729856.0
+    lift=   +1.68  system.cpu.switches                     norm ╬╝=   1747.95  atk ╬╝=   2003.13  atk max=2082.5352708897963
+    lift=   -1.42  vfs.fs.size[/,used]                     norm ╬╝=19185335285.33  atk ╬╝=9957797272.09  atk max=21377998848.0
+    lift=   -1.26  vm.memory.size[available]               norm ╬╝=1368675162.56  atk ╬╝=471196313.97  atk max=1741651968.0
+  Ubuntu-quannh: norm=405 atk=357  top-lift columns:
+    lift=+533797.91  system.cpu.util[,idle]                  norm ╬╝=   3272.49  atk ╬╝=5847269858.51  atk max=23453679616.0
+    lift=+38492.31  system.cpu.util[,user]                  norm ╬╝=   8461.19  atk ╬╝=489951180.86  atk max=1475411968.0
+    lift=+11373.29  net.tcp.count[,SYN_RECV]                norm ╬╝=  75999.75  atk ╬╝=4424545524.81  atk max=23453581312.0
+    lift=+2914.52  net.tcp.count[,TIME_WAIT]               norm ╬╝=  79793.71  atk ╬╝=1011378668.22  atk max=4056338432.0
+    lift= +591.43  net.if.in["ens33"]                      norm ╬╝= 259818.97  atk ╬╝=253754090.40  atk max=1020035072.0
+    lift=   +1.65  net.tcp.count[,ESTABLISHED]             norm ╬╝=3164341770.16  atk ╬╝=15215871714.43  atk max=23453855744.0
+    lift=   -1.54  vm.memory.size[available]               norm ╬╝=2266943941.12  atk ╬╝= 242216.33  atk max=1091232.0
+    lift=   +1.16  vfs.dev.write.rate[sda]                 norm ╬╝=   1231.64  atk ╬╝=   3534.46  atk max=4892.5243389819525
+  wrote data\captured\_profiles\sqli_20260425_130442.json
+
+[20260425_132215] attack=ddos
+  Ubuntu-quannh4: norm=138 atk=151  top-lift columns:
+    lift=+67167.24  apache.sqli.count                       norm ╬╝=    762.85  atk ╬╝=173008330.68  atk max=1541304320.0
+    lift= +698.50  system.cpu.util[,iowait]                norm ╬╝=      1.15  atk ╬╝=   1353.37  atk max=12382.197366430524
+    lift= +403.53  apache.req.rate                         norm ╬╝=      7.74  atk ╬╝=   2153.54  atk max=9594.0
+    lift= +267.11  vfs.dev.write.rate[sda]                 norm ╬╝=     10.35  atk ╬╝=   3589.59  atk max=11989.0645703766
+    lift=   +4.42  net.tcp.count[,ESTABLISHED]             norm ╬╝=     55.29  atk ╬╝=    352.99  atk max=470.0
+    lift=   +2.69  net.if.in["ens33"]                      norm ╬╝=   2815.80  atk ╬╝=   3673.84  atk max=5976.0
+    lift=   +2.61  net.tcp.count[,TIME_WAIT]               norm ╬╝=    252.88  atk ╬╝=   1033.68  atk max=1363.0
+    lift=   -2.01  system.cpu.util[,idle]                  norm ╬╝=     78.86  atk ╬╝=     32.48  atk max=90.601633
+  Ubuntu-quannh: norm=359 atk=394  top-lift columns:
+    lift=+169320.56  vfs.dev.write.rate[sda]                 norm ╬╝=   9508.74  atk ╬╝=2949543434.65  atk max=23461085184.0
+    lift=+3797.18  system.cpu.util[,user]                  norm ╬╝= 194050.96  atk ╬╝=1781085077.62  atk max=4056338432.0
+    lift= +456.35  vfs.dev.read.rate[sda]                  norm ╬╝= 154199.08  atk ╬╝=155645591.87  atk max=1405599744.0
+    lift= +253.63  net.if.in["ens33"]                      norm ╬╝= 325840.43  atk ╬╝=120119236.15  atk max=1075609600.0
+    lift=  +49.71  system.swap.size[,free]                 norm ╬╝=1088025500.17  atk ╬╝=4707516925.86  atk max=23460958208.0
+    lift=   -2.80  system.swap.size[,total]                norm ╬╝=1165034552.26  atk ╬╝=896032709.86  atk max=4056338432.0
+    lift=   +1.69  net.tcp.count[,SYN_RECV]                norm ╬╝=     14.99  atk ╬╝=     53.88  atk max=217.0
+    lift=   -0.94  net.tcp.count[,TIME_WAIT]               norm ╬╝=    145.24  atk ╬╝=     60.97  atk max=212.0
+  wrote data\captured\_profiles\ddos_20260425_132215.json
+
+======================================================================
+PER-ATTACK SUMMARY (top columns by lift across all hosts)
+======================================================================
+
+[brute_force] top 12 columns by mean lift across hosts
+column                                    mean_lift    max_abs  n_obs
+  vm.memory.size[total]                  +6133507.68 12267016.11      2
+  system.cpu.util[,user]                 +1985467.95 3865241.28      2
+  net.tcp.count[,ESTABLISHED]            +1008584.14 2017168.63      2
+  apache.5xx.count                        +72563.52  145127.04      2
+  vfs.fs.size[/,pused]                    +10483.20   20966.37      2
+  vfs.dev.read.rate[sda]                      +8.49      17.39      2
+  auth.fail.count                             +7.65      15.59      2
+  apache.4xx.count                            +7.09      14.20      2
+  system.swap.size[,total]                    +6.20      12.17      2
+  apache.req.rate                             +1.31       2.54      2
+  vfs.fs.size[/,used]                         -0.92       1.18      2
+  system.cpu.switches                         +0.83       2.11      2
+
+[sqli] top 12 columns by mean lift across hosts
+column                                    mean_lift    max_abs  n_obs
+  system.cpu.util[,idle]                 +1992887242.25 3985240686.59      2
+  net.if.in["ens33"]                     +613014.53 1225437.64      2
+  system.cpu.util[,user]                  +19245.81   38492.31      2
+  net.tcp.count[,SYN_RECV]                 +5686.45   11373.29      2
+  net.tcp.count[,TIME_WAIT]                +1457.08    2914.52      2
+  vm.memory.size[total]                      -72.44     144.20      2
+  vm.memory.size[available]                   -1.40       1.54      2
+  vfs.fs.size[/,used]                         -1.04       1.42      2
+  vfs.dev.write.rate[sda]                     +1.00       1.16      2
+  net.tcp.count[,ESTABLISHED]                 +0.72       1.65      2
+  net.if.out["ens33"]                         -0.61       0.75      2
+  system.cpu.util[,iowait]                    +0.54       0.78      2
+
+[ddos] top 12 columns by mean lift across hosts
+column                                    mean_lift    max_abs  n_obs
+  vfs.dev.write.rate[sda]                 +84793.84  169320.56      2
+  apache.sqli.count                       +33583.62   67167.24      2
+  system.cpu.util[,user]                   +1898.40    3797.18      2
+  system.cpu.util[,iowait]                  +349.28     698.50      2
+  vfs.dev.read.rate[sda]                    +227.98     456.35      2
+  apache.req.rate                           +201.52     403.53      2
+  net.if.in["ens33"]                        +128.16     253.63      2
+  system.swap.size[,free]                    +25.02      49.71      2
+  net.tcp.count[,ESTABLISHED]                 +2.50       4.42      2
+  system.swap.size[,total]                    -1.40       2.80      2
+  system.cpu.util[,idle]                      -1.26       2.01      2
+  net.tcp.count[,SYN_RECV]                    +1.08       1.69      2
+
+Wrote D:\ZabbixAIOps\ZabbixOpsML\data\captured\_profiles\attack_signatures_summary.json

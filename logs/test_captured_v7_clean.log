@@ -1,0 +1,41 @@
+﻿================================================================================
+Captured-Attack Real-Data Test (XGB v7 + LSTM v2)
+  Thresholds W/H/D : 0.1684 / 0.7397 / 4.4744
+  XGB classes      : 12
+================================================================================
+
+Using consolidated capture: D:\ZabbixAIOps\ZabbixOpsML\data\captured\all.csv
+  rows=701  labels={'normal': 257, 'brute_force': 157, 'sqli': 154, 'ddos': 133}
+
+  [normal      ] rows=257 windows=248  anom=248/248
+               smoothed_sev: {'Normal': 1, 'Disaster': 247}
+               XGB votes (post-gate): {'uncertain': 149, 'brute_force': 26, 'data_exfiltration': 60, 'ddos_flood': 11, 'cryptominer': 2}
+               raw votes (pre-gate):  {'data_exfiltration': 191, 'brute_force': 27, 'ddos_flood': 26, 'cryptominer': 4}  gated=149
+               expected='normal'  correct=0/248 = 0.0%  avg_conf=0.467
+
+  [brute_force ] rows=157 windows=148  anom=148/148
+               smoothed_sev: {'Normal': 1, 'Disaster': 147}
+               XGB votes (post-gate): {'uncertain': 8, 'brute_force': 140}
+               raw votes (pre-gate):  {'data_exfiltration': 8, 'brute_force': 140}  gated=8
+               expected='brute_force'  correct=140/148 = 94.6%  avg_conf=0.902
+
+  [sqli        ] rows=154 windows=145  anom=145/145
+               smoothed_sev: {'Normal': 1, 'Disaster': 144}
+               XGB votes (post-gate): {'uncertain': 145}
+               raw votes (pre-gate):  {'data_exfiltration': 145}  gated=145
+               expected='sql_injection'  correct=0/145 = 0.0%  avg_conf=0.255
+
+  [ddos        ] rows=133 windows=124  anom=124/124
+               smoothed_sev: {'Normal': 1, 'Disaster': 123}
+               XGB votes (post-gate): {'slow_http': 3, 'cryptominer': 2, 'ddos_flood': 119}
+               raw votes (pre-gate):  {'brute_force': 1, 'cryptominer': 104, 'slow_http': 1, 'ddos_flood': 18}  gated=2
+               expected='ddos_flood'  correct=119/124 = 96.0%  avg_conf=0.885
+
+================================================================================
+SUMMARY (attack windows only, post-gate)
+================================================================================
+  brute_force     correct=140/148 = 94.6%
+  ddos_flood      correct=119/124 = 96.0%
+  sql_injection   correct=  0/145 = 0.0%
+  TOTAL           correct=259/417 = 62.1%
+================================================================================

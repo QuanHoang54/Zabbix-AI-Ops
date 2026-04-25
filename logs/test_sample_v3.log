@@ -1,0 +1,53 @@
+﻿==============================================================================
+Model under test:
+  LSTM v2 features     : 21
+  Window size          : 10
+  Thresholds (W/H/D)   : 0.1684 / 0.7397 / 4.4744
+  XGBoost classifier   : loaded (12 classes)
+  Device               : cpu
+==============================================================================
+
+--- zabbix_Ubuntu-quannh_rawkeys_60s_15m-2.csv ---
+  rows=16  windows=7
+  anomaly_score  min=67.4663  mean=497.4516  p95=1003.9948  max=1016.6599
+  raw severity     : {'Disaster': 7}
+  smoothed severity: {'Normal': 1, 'Disaster': 6}
+  anomalous windows: 7 / 7
+  XGBoost votes    : {'data_exfiltration': 5, 'heavy_transfer': 2}
+  avg confidence   : 0.942
+
+--- zabbix_Ubuntu-quannh_rawkeys_60s_15m-4.csv ---
+  rows=16  windows=7
+  anomaly_score  min=1.3519  mean=2.3956  p95=3.4533  max=3.5618
+  raw severity     : {'High': 7}
+  smoothed severity: {'Normal': 1, 'High': 6}
+  anomalous windows: 7 / 7
+  XGBoost votes    : {'disk_failure': 7}
+  avg confidence   : 0.803
+
+--- zabbix_Ubuntu-quannh_rawkeys_60s_15m-6.csv ---
+  rows=15  windows=6
+  anomaly_score  min=5992.2046  mean=8590.1062  p95=10167.5522  max=10241.5537
+  raw severity     : {'Disaster': 6}
+  smoothed severity: {'Normal': 1, 'Disaster': 5}
+  anomalous windows: 6 / 6
+  XGBoost votes    : {'disk_failure': 6}
+  avg confidence   : 0.394
+
+--- zabbix_Ubuntu-quannh_rawkeys_60s_15m.csv ---
+  rows=16  windows=7
+  anomaly_score  min=0.2057  mean=0.8222  p95=1.7116  max=1.7508
+  raw severity     : {'High': 3, 'Warning': 4}
+  smoothed severity: {'Normal': 1, 'High': 3, 'Warning': 3}
+  anomalous windows: 7 / 7
+  XGBoost votes    : {'data_exfiltration': 2, 'memory_leak': 5}
+  avg confidence   : 0.679
+
+==============================================================================
+AGGREGATE (assumed-normal captures):
+  total windows     : 27
+  raw severity      : {'Disaster': 13, 'High': 10, 'Warning': 4}
+  smoothed severity : {'Normal': 4, 'Disaster': 11, 'High': 9, 'Warning': 3}
+  xgb attack votes  : {'data_exfiltration': 7, 'heavy_transfer': 2, 'disk_failure': 13, 'memory_leak': 5}
+  smoothed false-positive rate (assuming all normal): 23/27 = 85.2%
+==============================================================================

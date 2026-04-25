@@ -1,0 +1,75 @@
+﻿Γ£à Commons loaded successfully!
+Γ£à Synthetic Dataset Seed Module loaded successfully!
+======================================================================
+  XGBoost v8: synthetic + real-capture mix-in
+======================================================================
+  Synthetic samples/class : 1500
+  Real upsample factor    : 5x
+  Real test holdout       : 25%
+Pipeline loaded from D:\ZabbixAIOps\ZabbixOpsML\models\finetuned_v2\preprocessing_pipeline_v2.pkl
+  Loaded LSTM + pipeline scaler
+
+  Generating synthetic dataset...
+  Synthetic: (18000, 10, 21) in 13.3s  classes=Counter({0: 1500, 4: 1500, 2: 1500, 9: 1500, 11: 1500, 6: 1500, 5: 1500, 7: 1500, 8: 1500, 3: 1500, 10: 1500, 1: 1500})
+
+  Loading real captures...
+  Real CSV: 966 rows ΓåÆ 922 after normal-bleed filter (44 dropped)
+  Real windows: 870  per-class: Counter({'sql_injection': 410, 'normal': 188, 'brute_force': 148, 'ddos_flood': 124})
+  Real train: 652  test: 218
+  Real train upsampled ├ù5 ΓåÆ 3260
+
+  Extracting LSTM features...
+  Extracted in 0.6s
+
+  Final train: 15867  val: 2693  syn-test: 2700  real-test: 218
+
+  Training XGBoost v8...
+  Trained in 18.5s  best_iter=466
+
+  ΓöÇΓöÇ Synthetic test ΓöÇΓöÇ  acc=1.0000  mean_conf=0.9988
+                   precision    recall  f1-score   support
+
+           normal     1.0000    1.0000    1.0000       225
+      cryptominer     1.0000    1.0000    1.0000       225
+       ddos_flood     1.0000    1.0000    1.0000       225
+data_exfiltration     1.0000    1.0000    1.0000       225
+       ransomware     1.0000    1.0000    1.0000       225
+      memory_leak     1.0000    1.0000    1.0000       225
+        fork_bomb     1.0000    1.0000    1.0000       225
+      brute_force     1.0000    1.0000    1.0000       225
+     disk_failure     1.0000    1.0000    1.0000       225
+   heavy_transfer     1.0000    1.0000    1.0000       225
+    sql_injection     1.0000    1.0000    1.0000       225
+        slow_http     1.0000    1.0000    1.0000       225
+
+         accuracy                         1.0000      2700
+        macro avg     1.0000    1.0000    1.0000      2700
+     weighted avg     1.0000    1.0000    1.0000      2700
+
+
+  ΓöÇΓöÇ Real captured test ΓöÇΓöÇ  acc=0.9954  mean_conf=0.9926  n=218
+               precision    recall  f1-score   support
+
+       normal     0.9792    1.0000    0.9895        47
+   ddos_flood     1.0000    1.0000    1.0000        31
+  brute_force     1.0000    0.9730    0.9863        37
+sql_injection     1.0000    1.0000    1.0000       103
+
+     accuracy                         0.9954       218
+    macro avg     0.9948    0.9932    0.9939       218
+ weighted avg     0.9955    0.9954    0.9954       218
+
+  Real confusion matrix:
+           normal ddos_flo brute_fo sql_inje
+    normal       47        0        0        0
+  ddos_flo        0       31        0        0
+  brute_fo        1        0       36        0
+  sql_inje        0        0        0      103
+
+  Robustness on fresh synthetic seeds:
+    seed=101  acc=1.0000  conf=0.9989  wrong=0/3600
+    seed=202  acc=1.0000  conf=0.9987  wrong=0/3600
+    seed=303  acc=1.0000  conf=0.9989  wrong=0/3600
+
+  Saved v8 to: D:\ZabbixAIOps\ZabbixOpsML\models\xgboost_v2
+======================================================================

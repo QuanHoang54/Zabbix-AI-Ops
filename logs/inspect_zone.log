@@ -1,0 +1,34 @@
+﻿file: zabbix7_Zabbix server_rawkeys_60s_1d.csv
+windows: 79  zone: (50, 80)
+
+ win   syn   est    netI    netO  auth  final                rawpred              top3 (prob)                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------
+  50     0    68   17424   73912     0  cryptominer          memory_leak          memory_leak=0.895  data_exfiltration=0.038  cryptominer=0.037  | ddos_p=0.0022  reroute_from=memory_leak
+  51     0    68   17424   73912     0  cryptominer          memory_leak          memory_leak=0.886  data_exfiltration=0.053  cryptominer=0.024  | ddos_p=0.0027  reroute_from=memory_leak
+  52     0    68   45408  526960     0  cryptominer          memory_leak          memory_leak=0.846  data_exfiltration=0.070  cryptominer=0.048  | ddos_p=0.0026  reroute_from=memory_leak
+  53     0    68   45408  526960     0  cryptominer          memory_leak          memory_leak=0.736  data_exfiltration=0.158  cryptominer=0.075  | ddos_p=0.0023  reroute_from=memory_leak
+  54     0    68   45408  526960     0  cryptominer          data_exfiltration    data_exfiltration=0.471  memory_leak=0.459  cryptominer=0.052  | ddos_p=0.0012  reroute_from=data_exfiltration
+  55   508   713  139040  526960     0  cryptominer          memory_leak          memory_leak=0.664  data_exfiltration=0.240  brute_force=0.036  | ddos_p=0.0022  reroute_from=memory_leak
+  56   508   713  139040  526960     0  slow_http            memory_leak          memory_leak=0.583  slow_http=0.212  data_exfiltration=0.105  | ddos_p=0.0022  reroute_from=memory_leak
+  57   508   713  139040  526960     0  slow_http            memory_leak          memory_leak=0.549  slow_http=0.231  data_exfiltration=0.100  | ddos_p=0.0030  reroute_from=memory_leak
+  58   508   713  181728  526960     0  slow_http            memory_leak          memory_leak=0.612  slow_http=0.229  data_exfiltration=0.064  | ddos_p=0.0026  reroute_from=memory_leak
+  59   508   713  181728  526960     0  slow_http            memory_leak          memory_leak=0.514  slow_http=0.272  data_exfiltration=0.115  | ddos_p=0.0019  reroute_from=memory_leak
+  60   508   713  181728  526960     0  slow_http            data_exfiltration    data_exfiltration=0.550  memory_leak=0.288  slow_http=0.095  | ddos_p=0.0011  reroute_from=data_exfiltration
+  61   508   713  181728  526960    26  brute_force          data_exfiltration    data_exfiltration=0.545  brute_force=0.307  memory_leak=0.093  | ddos_p=0.0002  reroute_from=data_exfiltration
+  62   508   713  181728  526960    26  brute_force          data_exfiltration    data_exfiltration=0.513  brute_force=0.347  memory_leak=0.087  | ddos_p=0.0002  reroute_from=data_exfiltration
+  63   508   713  181728  526960    26  brute_force          data_exfiltration    data_exfiltration=0.505  brute_force=0.355  memory_leak=0.087  | ddos_p=0.0002  reroute_from=data_exfiltration
+  64   508   713  181728  158760    26  brute_force          data_exfiltration    data_exfiltration=0.533  brute_force=0.336  memory_leak=0.082  | ddos_p=0.0002  reroute_from=data_exfiltration
+  65    32   613  181728  158760    26  brute_force          data_exfiltration    data_exfiltration=0.539  brute_force=0.373  memory_leak=0.075  | ddos_p=0.0002  reroute_from=data_exfiltration
+  66     2   374  181728  158760    26  brute_force          brute_force          brute_force=0.483  data_exfiltration=0.443  memory_leak=0.067  | ddos_p=0.0002  reroute_from=-
+  67     0    68  181728  158760    26  brute_force          brute_force          brute_force=0.520  data_exfiltration=0.387  memory_leak=0.085  | ddos_p=0.0002  reroute_from=-
+  68     0    68  181728  158760    26  brute_force          brute_force          brute_force=0.530  data_exfiltration=0.372  memory_leak=0.090  | ddos_p=0.0002  reroute_from=-
+  69     0    68  181728  158760    26  brute_force          brute_force          brute_force=0.496  data_exfiltration=0.398  memory_leak=0.099  | ddos_p=0.0001  reroute_from=-
+  70     0    68    7720    6120    26  brute_force          brute_force          brute_force=0.804  memory_leak=0.171  data_exfiltration=0.014  | ddos_p=0.0003  reroute_from=-
+  71     0    68    7720    6120    18  cryptominer          memory_leak          memory_leak=0.790  data_exfiltration=0.135  cryptominer=0.030  | ddos_p=0.0012  reroute_from=memory_leak
+  72     0    66    7720    6120     0  cryptominer          memory_leak          memory_leak=0.724  data_exfiltration=0.221  cryptominer=0.033  | ddos_p=0.0010  reroute_from=memory_leak
+  73     0    65    7720    5344     0  uncertain            memory_leak          memory_leak=0.727  data_exfiltration=0.259  fork_bomb=0.003  | ddos_p=0.0012  reroute_from=-
+  74   305   608    7720    5344     0  uncertain            memory_leak          memory_leak=0.590  data_exfiltration=0.356  fork_bomb=0.011  | ddos_p=0.0050  reroute_from=-
+  75   305   608    7720    5344     0  fork_bomb            data_exfiltration    data_exfiltration=0.468  memory_leak=0.439  fork_bomb=0.019  | ddos_p=0.0088  reroute_from=data_exfiltration
+  76   305   608  190752  691552     0  data_exfiltration    data_exfiltration    data_exfiltration=0.462  memory_leak=0.397  heavy_transfer=0.063  | ddos_p=0.0129  reroute_from=-
+  77   305   608  190752  691552     0  data_exfiltration    data_exfiltration    data_exfiltration=0.542  memory_leak=0.330  heavy_transfer=0.059  | ddos_p=0.0137  reroute_from=-
+  78   305   608  190752  691552     0  data_exfiltration    data_exfiltration    data_exfiltration=0.578  memory_leak=0.254  heavy_transfer=0.068  | ddos_p=0.0418  reroute_from=-
