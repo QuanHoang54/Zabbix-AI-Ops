@@ -1,0 +1,4 @@
+usage: simulate_brute_force.py [-h] [--target TARGET] [--ssh-user SSH_USER]
+                               [--ssh-pass SSH_PASS] [--user USER]
+                               [--rate RATE] [--duration DURATION] [--smoke]
+simulate_brute_force.py: error: unrecognized arguments: --pass quan0709@

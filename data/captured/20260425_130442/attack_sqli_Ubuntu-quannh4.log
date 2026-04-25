@@ -1,0 +1,39 @@
+[setup] loaded 30 payloads from /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/sqli_payloads.txt
+[setup] target=http://172.16.10.10/  rate=5.0/s  duration=480s → 2400 requests
+[setup] baseline apache.sqli.count on target = 0
+[status] + 15.0s  sent=   75  ok=    0  rate=  5.0/s  sqli_counter=0
+[status] + 30.1s  sent=  144  ok=    0  rate=  4.8/s  sqli_counter=0
+[status] + 45.3s  sent=  214  ok=    0  rate=  4.7/s  sqli_counter=0
+[status] + 60.3s  sent=  283  ok=    0  rate=  4.7/s  sqli_counter=0
+[status] + 75.4s  sent=  352  ok=    0  rate=  4.7/s  sqli_counter=0
+[status] + 90.5s  sent=  421  ok=    0  rate=  4.7/s  sqli_counter=0
+[status] +105.7s  sent=  491  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +120.8s  sent=  560  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +136.0s  sent=  629  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +151.1s  sent=  699  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +166.2s  sent=  768  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +181.3s  sent=  835  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +196.5s  sent=  905  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +211.5s  sent=  974  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +226.6s  sent= 1043  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +241.6s  sent= 1112  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +256.8s  sent= 1182  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +271.9s  sent= 1251  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +286.9s  sent= 1320  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +302.0s  sent= 1389  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +317.1s  sent= 1458  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +332.1s  sent= 1527  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +347.2s  sent= 1593  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +362.2s  sent= 1662  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +377.3s  sent= 1731  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +392.3s  sent= 1800  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +407.4s  sent= 1866  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +422.6s  sent= 1935  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +437.7s  sent= 2004  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +452.9s  sent= 2073  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +468.0s  sent= 2141  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +483.0s  sent= 2206  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +498.2s  sent= 2269  ok=    0  rate=  4.6/s  sqli_counter=0
+[status] +513.2s  sent= 2337  ok=    0  rate=  4.6/s  sqli_counter=0
+
+[done] sent=2400 ok=0 in 527.6s (rate=4.5/s)  final_sqli_counter=0

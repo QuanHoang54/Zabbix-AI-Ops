@@ -1,0 +1,38 @@
+[setup] target=172.16.10.10 user=quanhn rate=80/min duration=480s → planning 640 injections (~1 every 0.75s)
+[setup] loading wordlist... 648 candidates loaded
+[setup] opening SSH master → 172.16.10.10 (ctrl=/tmp/.ssh-brute-1777095967)
+[setup] baseline auth.fail.count on target = 0
+[status] + 15.9s  sent=  15  effective_rate= 56.7/min  counter_now=15
+[status] + 31.6s  sent=  30  effective_rate= 56.9/min  counter_now=30
+[status] + 47.5s  sent=  45  effective_rate= 56.9/min  counter_now=45
+[status] + 63.3s  sent=  60  effective_rate= 56.9/min  counter_now=57
+[status] + 78.8s  sent=  75  effective_rate= 57.1/min  counter_now=57
+[status] + 94.1s  sent=  90  effective_rate= 57.4/min  counter_now=58
+[status] +109.3s  sent= 105  effective_rate= 57.6/min  counter_now=58
+[status] +124.3s  sent= 119  effective_rate= 57.4/min  counter_now=58
+[status] +140.0s  sent= 134  effective_rate= 57.4/min  counter_now=58
+[status] +155.4s  sent= 149  effective_rate= 57.5/min  counter_now=58
+[status] +171.2s  sent= 164  effective_rate= 57.5/min  counter_now=57
+[status] +187.0s  sent= 179  effective_rate= 57.4/min  counter_now=57
+[status] +202.7s  sent= 194  effective_rate= 57.4/min  counter_now=57
+[status] +218.4s  sent= 209  effective_rate= 57.4/min  counter_now=57
+[status] +234.1s  sent= 224  effective_rate= 57.4/min  counter_now=57
+[status] +249.9s  sent= 239  effective_rate= 57.4/min  counter_now=57
+[status] +265.7s  sent= 254  effective_rate= 57.3/min  counter_now=57
+[status] +281.4s  sent= 269  effective_rate= 57.4/min  counter_now=57
+[status] +296.9s  sent= 284  effective_rate= 57.4/min  counter_now=57
+[status] +312.4s  sent= 299  effective_rate= 57.4/min  counter_now=58
+[status] +328.1s  sent= 314  effective_rate= 57.4/min  counter_now=58
+[status] +343.7s  sent= 329  effective_rate= 57.4/min  counter_now=57
+[status] +359.2s  sent= 344  effective_rate= 57.5/min  counter_now=58
+[status] +374.7s  sent= 359  effective_rate= 57.5/min  counter_now=57
+[status] +390.5s  sent= 374  effective_rate= 57.5/min  counter_now=58
+[status] +406.1s  sent= 389  effective_rate= 57.5/min  counter_now=58
+[status] +421.5s  sent= 404  effective_rate= 57.5/min  counter_now=58
+[status] +437.3s  sent= 419  effective_rate= 57.5/min  counter_now=58
+[status] +453.4s  sent= 434  effective_rate= 57.4/min  counter_now=57
+[status] +469.2s  sent= 449  effective_rate= 57.4/min  counter_now=57
+[status] +485.0s  sent= 464  effective_rate= 57.4/min  counter_now=56
+[status] +500.7s  sent= 479  effective_rate= 57.4/min  counter_now=56
+[status] +516.4s  sent= 494  effective_rate= 57.4/min  counter_now=57
+[status] +531.7s  sent= 509  effective_rate= 57.4/min  counter_now=57

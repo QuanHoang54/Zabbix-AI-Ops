@@ -1,0 +1,58 @@
+[setup] target=172.16.10.10  duration=480s
+[setup] method: high-concurrency `ab` floods from target onto itself
+        → drives tcp_time_wait, net.if.in/out, cpu_system, http_req_rate
+[setup] opening SSH master → 172.16.10.10 (ctrl=/tmp/.ssh-ddos-1777098320)
+[baseline] SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 1] launching `ab` burst (c=200, n=10000)...
+[+ 20.0s] cycle done in 20.0s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 2] launching `ab` burst (c=200, n=10000)...
+[+ 46.7s] cycle done in 26.6s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 3] launching `ab` burst (c=200, n=10000)...
+[+ 79.2s] cycle done in 32.5s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 4] launching `ab` burst (c=200, n=10000)...
+[+111.3s] cycle done in 32.1s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 5] launching `ab` burst (c=200, n=10000)...
+[+137.3s] cycle done in 26.0s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 6] launching `ab` burst (c=200, n=10000)...
+[+168.9s] cycle done in 31.6s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 7] launching `ab` burst (c=200, n=10000)...
+[+197.2s] cycle done in 28.3s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 8] launching `ab` burst (c=200, n=10000)...
+[+224.4s] cycle done in 27.2s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 9] launching `ab` burst (c=200, n=10000)...
+[+250.5s] cycle done in 26.2s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 10] launching `ab` burst (c=200, n=10000)...
+[+276.7s] cycle done in 26.2s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 11] launching `ab` burst (c=200, n=10000)...
+[+307.4s] cycle done in 30.7s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 12] launching `ab` burst (c=200, n=10000)...
+[+334.4s] cycle done in 27.0s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 13] launching `ab` burst (c=200, n=10000)...
+[+365.5s] cycle done in 31.1s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 14] launching `ab` burst (c=200, n=10000)...
+[+393.1s] cycle done in 27.6s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 15] launching `ab` burst (c=200, n=10000)...
+[+423.7s] cycle done in 30.6s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 16] launching `ab` burst (c=200, n=10000)...
+[+454.6s] cycle done in 30.9s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[cycle 17] launching `ab` burst (c=200, n=10000)...
+[+487.3s] cycle done in 32.7s  SYN_RECV=0  TIME_WAIT=0  req_rate=0
+
+[done] 17 cycle(s), 170000 requests in 487.3s

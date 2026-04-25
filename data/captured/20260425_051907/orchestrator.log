@@ -1,0 +1,22 @@
+[05:19:07] ==== capture run 20260425_051907 ====
+[05:19:07] out_dir = /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_051907
+[05:19:07] capture hosts = ['Ubuntu-quannh', 'Ubuntu-quannh4']
+[05:19:07] attacks = ['brute_force']
+[05:19:07] phases  = warmup=30s attack=30s cooldown=30s
+[05:19:07] [capture/Ubuntu-quannh] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_051907/Ubuntu-quannh_all.csv
+[05:19:07] [capture/Ubuntu-quannh4] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_051907/Ubuntu-quannh4_all.csv
+[05:19:09] [capture/Ubuntu-quannh4] +53 rows (label=normal, total=53)
+[05:19:09] [capture/Ubuntu-quannh] +135 rows (label=normal, total=135)
+[05:19:12] ──── phase=warmup label=normal attack=brute_force ────
+[05:19:42] ──── phase=attack label=brute_force attack=brute_force ────
+[05:19:42] [attack/brute_force] launching: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/bin/python -u /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/simulate_brute_force.py --target 192.168.10.20 --user quanhn --pass quan0709@ --rate 80 --duration 30
+[05:19:42] [attack/brute_force] subprocess log → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_051907/attack_brute_force.log
+[05:19:42] [attack/brute_force] exit=2
+[05:19:42] ──── phase=cooldown label=normal attack=brute_force ────
+[05:20:10] [capture/Ubuntu-quannh4] +18 rows (label=normal, total=71)
+[05:20:10] [capture/Ubuntu-quannh] +44 rows (label=normal, total=179)
+[05:21:11] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=88)
+[05:21:11] [capture/Ubuntu-quannh] +46 rows (label=normal, total=225)
+[05:21:17] [capture/Ubuntu-quannh] stopped — total rows=225
+[05:21:17] [capture/Ubuntu-quannh4] stopped — total rows=88
+[05:21:17] ==== done — outputs in /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_051907 ====
