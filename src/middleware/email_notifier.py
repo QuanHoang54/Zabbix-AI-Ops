@@ -321,6 +321,16 @@ class AnomalyEmailNotifier:
         if sev_code < self._min_sev_code:
             return {'notified': False, 'message': f'Below min severity ({sev})'}
 
+        # Require a *classified* attack — don't email on uncertain/unknown/normal.
+        # XGBoost-gated predictions land in {normal, uncertain, unknown} and
+        # carry no actionable class for the recipient.
+        attack = str(prediction.get('attack_type', 'normal')).lower()
+        if attack in ('normal', 'uncertain', 'unknown', '', 'none'):
+            return {
+                'notified': False,
+                'message': f'No classified attack ({attack}) — alert suppressed',
+            }
+
         now = time.time()
         self._recent_preds.append(prediction)
         threshold_met = self._tracker.add(now)
@@ -361,8 +371,12 @@ class AnomalyEmailNotifier:
 
         if sent:
             self._last_email_ts = now
+            # Full fresh-start so the next alert is evaluated from a clean
+            # window: drop hit-tracker timestamps AND the recent-prediction
+            # history that feeds the next email body.
             self._tracker.reset()
-            return {'notified': True, 'message': f'Email sent to {len(self.recipients)} recipient(s)'}
+            self._recent_preds.clear()
+            return {'notified': True, 'message': f'Email sent to {len(self.recipients)} recipient(s) [fresh start]'}
         else:
             return {'notified': False, 'message': 'Email send failed (check SMTP config)'}
 

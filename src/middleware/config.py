@@ -35,6 +35,34 @@ def _parse_hostnames() -> list:
 
 ZABBIX_HOSTNAMES = _parse_hostnames()
 
+# ── Optional friendly display names ──────────────────────────────────
+# Map technical Zabbix hostname → human-friendly label used in console
+# output, email subjects, and email bodies. The technical hostname is
+# still used for Zabbix API queries and zabbix_sender.
+# .env format (key=value pairs, comma-separated):
+#   HOST_DISPLAY_NAMES=Ubuntu-quannh=DMZ-Web-01,Ubuntu-quannh4=Internal-DB-02
+def _parse_display_names() -> dict:
+    raw = os.getenv('HOST_DISPLAY_NAMES', '').strip()
+    out = {}
+    if not raw:
+        return out
+    for pair in raw.split(','):
+        if '=' not in pair:
+            continue
+        k, v = pair.split('=', 1)
+        k, v = k.strip(), v.strip()
+        if k and v:
+            out[k] = v
+    return out
+
+HOST_DISPLAY_NAMES = _parse_display_names()
+
+
+def display_name(hostname: str) -> str:
+    """Return the friendly display label for a hostname (or the hostname itself)."""
+    return HOST_DISPLAY_NAMES.get(hostname, hostname)
+
+
 # Max parallel host workers (live prediction loop)
 _hw = os.getenv('HOST_WORKERS', '').strip()
 HOST_WORKERS = int(_hw) if _hw else min(8, max(1, len(ZABBIX_HOSTNAMES)))

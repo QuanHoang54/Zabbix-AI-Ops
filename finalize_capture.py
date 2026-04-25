@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-Finalize a capture_attack_data.py run.
-
+python -u run_middleware.py --live --send 
 Picks the most-recent run directory under ``data/captured/`` (or one
 specified on the CLI), waits for the orchestrator process to finish,
 validates the per-host ``*_all.csv`` against the canonical schema used

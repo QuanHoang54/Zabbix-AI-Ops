@@ -18,6 +18,7 @@ from src.middleware.config import (
     ZABBIX_SERVER_URL, ZABBIX_API_USER, ZABBIX_API_PASSWORD,
     ZABBIX_HOSTNAMES, ZABBIX_SENDER_IP, ZABBIX_SENDER_PORT,
     FETCH_MINUTES, HOST_WORKERS, XGBOOST_MIN_CONFIDENCE,
+    display_name,
 )
 from src.middleware.predictor import (
     load_artifacts, load_model, load_scaler, preprocess, predict,
@@ -52,8 +53,9 @@ class HostState:
 
 def _process_host(host_state, iteration, scenario, *, live, zapi, model, classifier,
                   scaler, feature_cols, window_size, thresholds, device, dry_run,
-                  phase_label=None):
+                  phase_label=None, debug_data=False):
     hostname = host_state.hostname
+    label = display_name(hostname)
     ts = datetime.now().strftime('%H:%M:%S')
 
     if live and zapi:
@@ -61,17 +63,50 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
             df = zapi.fetch_latest_metrics(hostname, ZABBIX_MONITOR_ITEM_KEYS, minutes=FETCH_MINUTES)
             source = 'zabbix_api'
         except Exception as e:
-            logger.warning(f"[{hostname}] API error: {e} -> sim:{scenario}")
+            logger.warning(f"[{label}] API error: {e} -> sim:{scenario}")
             df = simulate_data(window_size, scenario)
             source = f'sim:{scenario}'
     else:
         df = simulate_data(window_size, scenario)
         source = f'sim:{scenario}'
 
+    if debug_data:
+        with _print_lock:
+            print(f"\n{'─'*70}")
+            print(f"  [DEBUG] {label} | iter={iteration} | source={source}")
+            print(f"{'─'*70}")
+            print(f"  DataFrame shape: {df.shape}  columns: {list(df.columns)}")
+            print(f"  Last row (raw fetched values):")
+            last = df.iloc[-1].to_dict()
+            for k, v in last.items():
+                print(f"    {k:<40s} = {v}")
+
     seqs, _ = preprocess(df, scaler, feature_cols, window_size)
+
+    if debug_data:
+        with _print_lock:
+            print(f"  Preprocessed seq shape: {seqs.shape}")
+            print(f"  Features ({len(feature_cols)}): {feature_cols}")
+            import numpy as np
+            print(f"  Scaled last-window min/max: {seqs[-1].min():.4f} / {seqs[-1].max():.4f}")
+
     preds = predict(model, seqs, device, thresholds)
+
+    if debug_data:
+        with _print_lock:
+            print(f"  LSTM recon scores ({len(preds)} windows):")
+            for i, p in enumerate(preds):
+                print(f"    [{i}] score={p['anomaly_score']:.6f}  severity={p['severity']}")
+
     latest = preds[-1]
     latest = host_state.smoother.smooth(latest)
+
+    if debug_data:
+        with _print_lock:
+            print(f"  After smoother: severity={latest['severity']}  "
+                  f"raw={latest.get('raw_severity', latest['severity'])}  "
+                  f"emergency={latest.get('emergency_bypass', False)}  "
+                  f"smoother_window={host_state.smoother.window}")
 
     if classifier and latest['is_anomaly']:
         try:
@@ -85,8 +120,18 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
                 latest['attack_type'] = raw_type
                 latest['attack_confidence'] = raw_conf
             latest['probabilities'] = cls.get('probabilities', {})
+            if debug_data:
+                with _print_lock:
+                    print(f"  XGBoost classification:")
+                    print(f"    top_class={raw_type}  conf={raw_conf:.4f}  "
+                          f"gated={'PASS' if raw_conf >= XGBOOST_MIN_CONFIDENCE else 'BLOCKED (uncertain)'}")
+                    probs = cls.get('probabilities', {})
+                    if probs:
+                        for atk, prob in sorted(probs.items(), key=lambda x: -x[1]):
+                            bar = '█' * int(prob * 20)
+                            print(f"    {atk:<25s} {prob:>6.2%}  {bar}")
         except Exception as e:
-            logger.warning(f"[{hostname}] XGBoost failed: {e}")
+            logger.warning(f"[{label}] XGBoost failed: {e}")
             latest['attack_type'] = 'unknown'
             latest['attack_confidence'] = 0.0
             latest['probabilities'] = {}
@@ -94,6 +139,9 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
         latest['attack_type'] = 'normal'
         latest['attack_confidence'] = 1.0
         latest['probabilities'] = {}
+        if debug_data:
+            with _print_lock:
+                print(f"  XGBoost: skipped (is_anomaly=False, attack=normal)")
 
     # Always push trapper data so dashboards reflect current state (incl. Normal
     # heartbeats). send_alert() throttles non-Normal severities via cooldown.
@@ -104,18 +152,26 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
 
     email_msg = None
     if host_state.notifier is not None:
-        er = host_state.notifier.record(latest, f"{hostname}/{source}")
+        er = host_state.notifier.record(latest, f"{label}/{source}")
         if er['notified']:
             email_msg = er['message']
-            # Per-host "fresh start": clear severity-smoother history so the
-            # next iteration evaluates from current score only, not the
-            # tail of the just-alerted streak. Email-tracker is already
-            # reset internally by AnomalyEmailNotifier on successful send.
+            # Per-host "fresh start" after a classified-attack alert:
+            #   - severity smoother history is cleared so the next iteration
+            #     evaluates from current score only (no streak tail bleeds in)
+            #   - notifier internally cleared its hit-tracker AND
+            #     _recent_preds in record() on successful send.
+            # Cooldown timer is intentionally preserved to prevent spam.
             host_state.smoother.reset()
             email_msg = (email_msg or '') + ' [smoother reset]'
+        elif er['message'].startswith('Tracking') or 'cooldown' in er['message'].lower() \
+                or 'failed' in er['message'].lower():
+            # Surface useful tracker progress / cooldown / send-failure;
+            # stay quiet on routine 'below min severity' / 'no classified attack'.
+            email_msg = er['message']
 
     return {
-        'hostname': hostname, 'ts': ts, 'iteration': iteration,
+        'hostname': hostname, 'display_name': label,
+        'ts': ts, 'iteration': iteration,
         'phase_label': phase_label, 'source': source,
         'severity': latest['severity'],
         'raw_severity': latest.get('raw_severity', latest['severity']),
@@ -135,12 +191,14 @@ def _print_result(r):
     if r.get('emergency_bypass'):
         smooth_note += " [EMERGENCY]"
     phase = f" \033[36m[{r['phase_label']}]\033[0m" if r['phase_label'] else ""
+    label = r.get('display_name', r['hostname'])
+    suffix = f"  ({r['hostname']})" if label != r['hostname'] else ""
     with _print_lock:
-        print(f"[{r['ts']}] {r['hostname']:<22s}{phase} src={r['source']:<18s} "
-              f"score={r['score']:>10.6f} \033[{c}m{sev:<10s}\033[0m{smooth_note} "
-              f"attack={r['attack_type']:<18s} -> {r['send_msg']}")
+        print(f"[{r['ts']}] {label:<22s}{phase} src={r['source']:<18s} "
+              f"score={r['score']:>10.6f} \033[{c}m{r['severity']:<10s}\033[0m{smooth_note} "
+              f"attack={r['attack_type']:<18s}{suffix} -> {r['send_msg']}")
         if r['email_msg']:
-            print(f"   [email] {r['hostname']}: {r['email_msg']}")
+            print(f"   [email] {label}: {r['email_msg']}")
 
 
 def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=False,
@@ -168,7 +226,11 @@ def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=Fals
     else:
         print(f"  Mode:      {'LIVE (Zabbix API)' if live else 'SIMULATED'}")
     print(f"  Sender:    {'REAL (zabbix_sender)' if send else 'DRY RUN'}")
-    print(f"  Hosts:     [{len(hosts)}] " + ", ".join(hosts))
+    host_labels = [
+        f"{display_name(h)} ({h})" if display_name(h) != h else h
+        for h in hosts
+    ]
+    print(f"  Hosts:     [{len(hosts)}] " + ", ".join(host_labels))
     print(f"  Workers:   {max(1, min(max(HOST_WORKERS, len(hosts)), 8, len(hosts)))}")
     print(f"  Interval:  {interval}s   Max iter: {max_iter or 'infinite'}")
     print()
@@ -244,7 +306,9 @@ def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=Fals
                         scaler=scaler, feature_cols=feature_cols,
                         window_size=hp['window_size'], thresholds=thresholds,
                         device=device, dry_run=dry_run, phase_label=phase_label,
-                    ): h for h in hosts
+                        debug_data=debug_data,
+                    ): h
+                    for h in hosts
                 }
 
                 for fut in as_completed(futures):
