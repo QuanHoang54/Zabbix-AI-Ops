@@ -1,0 +1,142 @@
+==== starting capture: brute_force ====
+✅ Commons loaded successfully!
+✅ Synthetic Dataset Seed Module loaded successfully!
+[12:43:02] ==== capture run 20260425_124302 ====
+[12:43:02] out_dir = /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_124302
+[12:43:02] capture hosts = ['Ubuntu-quannh', 'Ubuntu-quannh4']
+[12:43:02] attack targets = ['Ubuntu-quannh4']
+[12:43:02] attacks = ['brute_force']
+[12:43:02] phases  = warmup=180s attack=480s cooldown=120s
+[12:43:02] [capture/Ubuntu-quannh] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_124302/Ubuntu-quannh_all.csv
+[12:43:02] [capture/Ubuntu-quannh4] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_124302/Ubuntu-quannh4_all.csv
+[12:43:03] [capture/Ubuntu-quannh4] +51 rows (label=normal, total=51)
+[12:43:03] [capture/Ubuntu-quannh] +133 rows (label=normal, total=133)
+[12:43:07] ──── phase=warmup label=normal attack=brute_force ────
+[12:44:04] [capture/Ubuntu-quannh4] +19 rows (label=normal, total=70)
+[12:44:04] [capture/Ubuntu-quannh] +46 rows (label=normal, total=179)
+[12:45:05] [capture/Ubuntu-quannh4] +18 rows (label=normal, total=88)
+[12:45:05] [capture/Ubuntu-quannh] +45 rows (label=normal, total=224)
+[12:46:05] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=105)
+[12:46:05] [capture/Ubuntu-quannh] +45 rows (label=normal, total=269)
+[12:46:07] ──── phase=attack label=brute_force attack=brute_force ────
+[12:46:07] [attack/brute_force/Ubuntu-quannh4] launching: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/bin/python -u /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/simulate_brute_force.py --target 172.16.10.10 --ssh-user quanhn --ssh-pass quan0709@ --rate 80 --duration 480
+[12:46:07] [attack/brute_force/Ubuntu-quannh4] subprocess log → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_124302/attack_brute_force_Ubuntu-quannh4.log
+[12:47:06] [capture/Ubuntu-quannh4] +19 rows (label=brute_force, total=124)
+[12:47:06] [capture/Ubuntu-quannh] +45 rows (label=brute_force, total=314)
+[12:48:07] [capture/Ubuntu-quannh4] +16 rows (label=brute_force, total=140)
+[12:48:07] [capture/Ubuntu-quannh] +44 rows (label=brute_force, total=358)
+[12:49:08] [capture/Ubuntu-quannh4] +18 rows (label=brute_force, total=158)
+[12:49:08] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=404)
+[12:50:08] [capture/Ubuntu-quannh4] +19 rows (label=brute_force, total=177)
+[12:50:09] [capture/Ubuntu-quannh] +45 rows (label=brute_force, total=449)
+[12:51:09] [capture/Ubuntu-quannh4] +17 rows (label=brute_force, total=194)
+[12:51:09] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=495)
+[12:52:10] [capture/Ubuntu-quannh4] +18 rows (label=brute_force, total=212)
+[12:52:10] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=541)
+[12:53:10] [capture/Ubuntu-quannh4] +18 rows (label=brute_force, total=230)
+[12:53:10] [capture/Ubuntu-quannh] +44 rows (label=brute_force, total=585)
+[12:54:11] [capture/Ubuntu-quannh4] +17 rows (label=brute_force, total=247)
+[12:54:11] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=631)
+[12:55:07] [attack/brute_force/Ubuntu-quannh4] timeout — killing process group
+[12:55:07] [attack/brute_force/Ubuntu-quannh4] exit=-15
+[12:55:07] ──── phase=cooldown label=normal attack=brute_force ────
+[12:55:12] [capture/Ubuntu-quannh4] +18 rows (label=normal, total=265)
+[12:55:12] [capture/Ubuntu-quannh] +45 rows (label=normal, total=676)
+[12:56:12] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=282)
+[12:56:13] [capture/Ubuntu-quannh] +45 rows (label=normal, total=721)
+[12:57:13] [capture/Ubuntu-quannh4] +16 rows (label=normal, total=298)
+[12:57:13] [capture/Ubuntu-quannh] +46 rows (label=normal, total=767)
+[12:58:12] [capture/Ubuntu-quannh] stopped — total rows=767
+[12:58:12] [capture/Ubuntu-quannh4] stopped — total rows=298
+[12:58:12] [slice] Ubuntu-quannh/brute_force: 362 rows → Ubuntu-quannh_brute_force.csv
+[12:58:12] [slice] Ubuntu-quannh4/brute_force: 142 rows → Ubuntu-quannh4_brute_force.csv
+[12:58:12] ==== done — outputs in /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_124302 ====
+==== finished capture: brute_force ====
+==== starting capture: ddos ====
+✅ Commons loaded successfully!
+✅ Synthetic Dataset Seed Module loaded successfully!
+[12:58:14] ==== capture run 20260425_125814 ====
+[12:58:14] out_dir = /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814
+[12:58:14] capture hosts = ['Ubuntu-quannh', 'Ubuntu-quannh4']
+[12:58:14] attack targets = ['Ubuntu-quannh4']
+[12:58:14] attacks = ['ddos']
+[12:58:14] phases  = warmup=180s attack=480s cooldown=120s
+[12:58:15] [capture/Ubuntu-quannh] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814/Ubuntu-quannh_all.csv
+[12:58:15] [capture/Ubuntu-quannh4] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814/Ubuntu-quannh4_all.csv
+[12:58:15] [capture/Ubuntu-quannh4] +51 rows (label=normal, total=51)
+[12:58:15] [capture/Ubuntu-quannh] +133 rows (label=normal, total=133)
+[12:58:19] ──── phase=warmup label=normal attack=ddos ────
+[12:59:16] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=68)
+[12:59:16] [capture/Ubuntu-quannh] +45 rows (label=normal, total=178)
+[13:00:17] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=85)
+[13:00:17] [capture/Ubuntu-quannh] +44 rows (label=normal, total=222)
+[13:01:17] [capture/Ubuntu-quannh4] +20 rows (label=normal, total=105)
+[13:01:17] [capture/Ubuntu-quannh] +46 rows (label=normal, total=268)
+[13:01:19] ──── phase=attack label=ddos attack=ddos ────
+[13:01:19] [attack/ddos/Ubuntu-quannh4] launching: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/bin/python -u /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/simulate_ddos.py --target 172.16.10.10 --ssh-user quanhn --ssh-pass quan0709@ --bursts-per-cycle 200 --duration 480
+[13:01:19] [attack/ddos/Ubuntu-quannh4] subprocess log → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814/attack_ddos_Ubuntu-quannh4.log
+[13:01:35] [attack/ddos/Ubuntu-quannh4] exit=0
+[13:01:35] ──── phase=cooldown label=normal attack=ddos ────
+[13:02:18] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=122)
+[13:02:18] [capture/Ubuntu-quannh] +46 rows (label=normal, total=314)
+[13:03:19] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=139)
+[13:03:19] [capture/Ubuntu-quannh] +44 rows (label=normal, total=358)
+[13:04:19] [capture/Ubuntu-quannh4] +19 rows (label=normal, total=158)
+[13:04:19] [capture/Ubuntu-quannh] +44 rows (label=normal, total=402)
+[13:04:40] [capture/Ubuntu-quannh4] stopped — total rows=158
+[13:04:40] [capture/Ubuntu-quannh] stopped — total rows=402
+[13:04:40] ==== done — outputs in /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814 ====
+==== finished capture: ddos ====
+==== starting capture: sqli ====
+✅ Commons loaded successfully!
+✅ Synthetic Dataset Seed Module loaded successfully!
+[13:04:42] ==== capture run 20260425_130442 ====
+[13:04:42] out_dir = /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_130442
+[13:04:42] capture hosts = ['Ubuntu-quannh', 'Ubuntu-quannh4']
+[13:04:42] attack targets = ['Ubuntu-quannh4']
+[13:04:42] attacks = ['sqli']
+[13:04:42] phases  = warmup=180s attack=480s cooldown=120s
+[13:04:42] [capture/Ubuntu-quannh4] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_130442/Ubuntu-quannh4_all.csv
+[13:04:42] [capture/Ubuntu-quannh] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_130442/Ubuntu-quannh_all.csv
+[13:04:43] [capture/Ubuntu-quannh4] +53 rows (label=normal, total=53)
+[13:04:43] [capture/Ubuntu-quannh] +134 rows (label=normal, total=134)
+[13:04:47] ──── phase=warmup label=normal attack=sqli ────
+[13:05:43] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=70)
+[13:05:43] [capture/Ubuntu-quannh] +44 rows (label=normal, total=178)
+[13:06:44] [capture/Ubuntu-quannh4] +16 rows (label=normal, total=86)
+[13:06:44] [capture/Ubuntu-quannh] +46 rows (label=normal, total=224)
+[13:07:44] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=103)
+[13:07:44] [capture/Ubuntu-quannh] +45 rows (label=normal, total=269)
+[13:07:47] ──── phase=attack label=sqli attack=sqli ────
+[13:07:47] [attack/sqli/Ubuntu-quannh4] launching: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/bin/python -u /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/simulate_sqli.py --target http://172.16.10.10/ --target-host 172.16.10.10 --ssh-pass quan0709@ --rate 5 --duration 480 --payload-file /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/sqli_payloads.txt
+[13:07:47] [attack/sqli/Ubuntu-quannh4] subprocess log → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_130442/attack_sqli_Ubuntu-quannh4.log
+[13:08:45] [capture/Ubuntu-quannh4] +17 rows (label=sqli, total=120)
+[13:08:45] [capture/Ubuntu-quannh] +45 rows (label=sqli, total=314)
+[13:09:46] [capture/Ubuntu-quannh4] +16 rows (label=sqli, total=136)
+[13:09:46] [capture/Ubuntu-quannh] +44 rows (label=sqli, total=358)
+[13:10:46] [capture/Ubuntu-quannh4] +19 rows (label=sqli, total=155)
+[13:10:47] [capture/Ubuntu-quannh] +44 rows (label=sqli, total=402)
+[13:11:47] [capture/Ubuntu-quannh4] +17 rows (label=sqli, total=172)
+[13:11:47] [capture/Ubuntu-quannh] +45 rows (label=sqli, total=447)
+[13:12:48] [capture/Ubuntu-quannh] +45 rows (label=sqli, total=492)
+[13:12:48] [capture/Ubuntu-quannh4] +16 rows (label=sqli, total=188)
+[13:13:49] [capture/Ubuntu-quannh] +45 rows (label=sqli, total=537)
+[13:13:49] [capture/Ubuntu-quannh4] +18 rows (label=sqli, total=206)
+[13:14:49] [capture/Ubuntu-quannh4] +17 rows (label=sqli, total=223)
+[13:14:49] [capture/Ubuntu-quannh] +44 rows (label=sqli, total=581)
+[13:15:50] [capture/Ubuntu-quannh] +45 rows (label=sqli, total=626)
+[13:15:50] [capture/Ubuntu-quannh4] +16 rows (label=sqli, total=239)
+[13:16:37] [attack/sqli/Ubuntu-quannh4] exit=0
+[13:16:37] ──── phase=cooldown label=normal attack=sqli ────
+[13:16:51] [capture/Ubuntu-quannh4] +18 rows (label=normal, total=257)
+[13:16:51] [capture/Ubuntu-quannh] +46 rows (label=normal, total=672)
+[13:17:51] [capture/Ubuntu-quannh4] +18 rows (label=normal, total=275)
+[13:17:51] [capture/Ubuntu-quannh] +45 rows (label=normal, total=717)
+[13:18:52] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=292)
+[13:18:52] [capture/Ubuntu-quannh] +45 rows (label=normal, total=762)
+[13:19:43] [capture/Ubuntu-quannh4] stopped — total rows=292
+[13:19:43] [capture/Ubuntu-quannh] stopped — total rows=762
+[13:19:43] [slice] Ubuntu-quannh/sqli: 357 rows → Ubuntu-quannh_sqli.csv
+[13:19:43] [slice] Ubuntu-quannh4/sqli: 136 rows → Ubuntu-quannh4_sqli.csv
+[13:19:43] ==== done — outputs in /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_130442 ====
+==== finished capture: sqli ====

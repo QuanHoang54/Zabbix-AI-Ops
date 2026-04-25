@@ -1,0 +1,46 @@
+[setup] target=172.16.10.10  duration=480s
+[setup] method: high-concurrency `ab` floods from target onto itself
+        → drives tcp_time_wait, net.if.in/out, cpu_system, http_req_rate
+[setup] opening SSH master → 172.16.10.10 (ctrl=/tmp/.ssh-ddos-1777096880)
+[baseline] SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 1/13] launching `ab` burst (c=200, n=10000)...
+[+  1.0s] cycle done in 1.0s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 2/13] launching `ab` burst (c=200, n=10000)...
+[+  1.9s] cycle done in 0.9s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 3/13] launching `ab` burst (c=200, n=10000)...
+[+  2.8s] cycle done in 0.9s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 4/13] launching `ab` burst (c=200, n=10000)...
+[+  3.7s] cycle done in 0.9s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 5/13] launching `ab` burst (c=200, n=10000)...
+[+  4.7s] cycle done in 1.0s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 6/13] launching `ab` burst (c=200, n=10000)...
+[+  5.7s] cycle done in 1.0s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 7/13] launching `ab` burst (c=200, n=10000)...
+[+  6.7s] cycle done in 1.0s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 8/13] launching `ab` burst (c=200, n=10000)...
+[+  7.6s] cycle done in 1.0s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 9/13] launching `ab` burst (c=200, n=10000)...
+[+  8.5s] cycle done in 0.8s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 10/13] launching `ab` burst (c=200, n=10000)...
+[+  9.3s] cycle done in 0.9s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 11/13] launching `ab` burst (c=200, n=10000)...
+[+ 10.2s] cycle done in 0.8s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 12/13] launching `ab` burst (c=200, n=10000)...
+[+ 11.2s] cycle done in 1.1s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[cycle 13/13] launching `ab` burst (c=200, n=10000)...
+[+ 12.4s] cycle done in 1.2s  SYN_RECV=-1  TIME_WAIT=-1  req_rate=-1
+
+[done] 13 cycle(s), 130000 requests in 12.4s

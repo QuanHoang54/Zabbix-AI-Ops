@@ -1,0 +1,29 @@
+[setup] target=192.168.10.20 user=quanhn rate=80/min duration=240s → planning 320 injections (~1 every 0.75s)
+[setup] loading wordlist... 336 candidates loaded
+[setup] opening SSH master → 192.168.10.20 (ctrl=/tmp/.ssh-brute-1777061732)
+[setup] baseline auth.fail.count on target = 0
+[status] + 15.7s  sent=  15  effective_rate= 57.2/min  counter_now=15
+[status] + 31.0s  sent=  29  effective_rate= 56.1/min  counter_now=29
+[status] + 46.3s  sent=  43  effective_rate= 55.7/min  counter_now=43
+[status] + 61.8s  sent=  57  effective_rate= 55.4/min  counter_now=55
+[status] + 77.2s  sent=  71  effective_rate= 55.2/min  counter_now=55
+[status] + 92.4s  sent=  84  effective_rate= 54.6/min  counter_now=53
+[status] +108.7s  sent=  96  effective_rate= 53.0/min  counter_now=51
+[status] +124.5s  sent= 110  effective_rate= 53.0/min  counter_now=50
+[status] +140.1s  sent= 124  effective_rate= 53.1/min  counter_now=50
+[status] +155.9s  sent= 138  effective_rate= 53.1/min  counter_now=51
+[status] +171.3s  sent= 152  effective_rate= 53.3/min  counter_now=54
+[status] +186.4s  sent= 166  effective_rate= 53.4/min  counter_now=54
+[status] +201.8s  sent= 180  effective_rate= 53.5/min  counter_now=54
+[status] +217.5s  sent= 194  effective_rate= 53.5/min  counter_now=54
+[status] +232.6s  sent= 208  effective_rate= 53.7/min  counter_now=54
+[status] +247.8s  sent= 222  effective_rate= 53.8/min  counter_now=55
+[status] +262.9s  sent= 236  effective_rate= 53.9/min  counter_now=55
+[status] +278.5s  sent= 250  effective_rate= 53.9/min  counter_now=55
+[status] +293.7s  sent= 264  effective_rate= 53.9/min  counter_now=55
+[status] +309.3s  sent= 278  effective_rate= 53.9/min  counter_now=55
+[status] +324.8s  sent= 292  effective_rate= 53.9/min  counter_now=54
+[status] +340.6s  sent= 306  effective_rate= 53.9/min  counter_now=54
+[status] +355.6s  sent= 320  effective_rate= 54.0/min  counter_now=54
+
+[done] sent=320 in 356.3s (actual_rate=53.9/min)  final_counter=53

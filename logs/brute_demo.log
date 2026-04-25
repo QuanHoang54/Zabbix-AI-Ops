@@ -1,0 +1,76 @@
+✅ Commons loaded successfully!
+✅ Synthetic Dataset Seed Module loaded successfully!
+
+[precheck] Verifying client prerequisites before going live…
+
+======================================================================
+  ZabbixAIOps — Pre-Live Prerequisite Report
+======================================================================
+  Server:  http://192.168.10.10/zabbix
+  Hosts:   [1] Ubuntu-quannh
+  Window:  last 5 minute(s) for data freshness
+  Report:  /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/logs/precheck_report_20260425_031500.log
+======================================================================
+
+── Ubuntu-quannh ─────────────────────────────────────────────────────
+  [HOST   ] PASS — host 'Ubuntu-quannh' (id=10644) monitored
+  [RAW    ] PASS — all 24 monitored items present
+  [DATA   ] PASS — all items have fresh data (within 5 min)
+  [TRAPPER] PASS — all 6 AI trapper items present
+
+======================================================================
+  SUMMARY
+======================================================================
+  Host                     |  HOST   |   RAW   |  DATA   | TRAPPER | RESULT
+  -------------------------------------------------------------------------
+  Ubuntu-quannh            |  PASS   |  PASS   |  PASS   |  PASS   | READY
+  -------------------------------------------------------------------------
+  TOTAL: 1/1 host(s) ready
+======================================================================
+
+✓  All hosts ready. Safe to run: python run_middleware.py --live --send
+==============================================================================
+  ZabbixAIOps Middleware - Real-Time Multi-Host Anomaly Detection
+==============================================================================
+  Mode:      LIVE (Zabbix API)
+  Sender:    REAL (zabbix_sender)
+  Hosts:     [1] Ubuntu-quannh
+  Workers:   1
+  Interval:  60s   Max iter: 8
+
+  Thresholds: warning=1.0850  high=1.6369  disaster=5.2955
+  Model:     loaded (70,773 params, device=cpu)
+/home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/lib/python3.10/site-packages/sklearn/base.py:442: InconsistentVersionWarning: Trying to unpickle estimator StandardScaler from version 1.8.0 when using version 1.7.2. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+  Pipeline:  scaler loaded
+  XGBoost:   loaded (11 attack classes)
+  Baseline:  static={ Ubuntu-quannh=8.420 }  alpha=0.05  cap=x2.0+1.5
+  Email:     OFF (set ALERT_EMAIL_ENABLED=true in .env)
+  Zabbix:    connected to http://192.168.10.10/zabbix
+
+==============================================================================
+  Starting loop - press Ctrl+C to stop
+==============================================================================
+
+[03:15:05] Ubuntu-quannh          src=zabbix_api         raw=  9.635 base=8.42 adj=  1.215 [32mNormal  [0m (raw=Warning) attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000171"
+sent: 6; skipped: 0; total: 6
+[03:16:05] Ubuntu-quannh          src=zabbix_api         raw=  6.330 base=9.64 adj=  0.000 [32mNormal  [0m attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000161"
+sent: 6; skipped: 0; total: 6
+[03:17:05] Ubuntu-quannh          src=zabbix_api         raw=  8.219 base=9.47 adj=  0.000 [32mNormal  [0m attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000762"
+sent: 6; skipped: 0; total: 6
+[03:18:05] Ubuntu-quannh          src=zabbix_api         raw=  7.092 base=9.41 adj=  0.000 [32mNormal  [0m attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000227"
+sent: 6; skipped: 0; total: 6
+[03:19:05] Ubuntu-quannh          src=zabbix_api         raw=  5.083 base=9.29 adj=  0.000 [32mNormal  [0m attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000127"
+sent: 6; skipped: 0; total: 6
+[03:20:05] Ubuntu-quannh          src=zabbix_api         raw=  6.544 base=9.08 adj=  0.000 [32mNormal  [0m attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000148"
+sent: 6; skipped: 0; total: 6
+[03:21:05] Ubuntu-quannh          src=zabbix_api         raw=  7.181 base=8.95 adj=  0.000 [32mNormal  [0m attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000150"
+sent: 6; skipped: 0; total: 6
+[03:22:05] Ubuntu-quannh          src=zabbix_api         raw=  6.206 base=8.87 adj=  0.000 [32mNormal  [0m attack=normal             -> Response from "192.168.10.10:10051": "processed: 6; failed: 0; total: 6; seconds spent: 0.000398"
+sent: 6; skipped: 0; total: 6
+Zabbix session closed
+
+==============================================================================
+  Done - 8 iterations across 1 host(s)
+==============================================================================

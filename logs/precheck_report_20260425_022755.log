@@ -1,0 +1,33 @@
+2026-04-25 02:27:55 ======================================================================
+2026-04-25 02:27:55   ZabbixAIOps — Pre-Live Prerequisite Report
+2026-04-25 02:27:55 ======================================================================
+2026-04-25 02:27:55   Server:  http://192.168.10.10/zabbix
+2026-04-25 02:27:55   Hosts:   [2] Ubuntu-quannh, Ubuntu-quannh4
+2026-04-25 02:27:55   Window:  last 10 minute(s) for data freshness
+2026-04-25 02:27:55   Report:  /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/logs/precheck_report_20260425_022755.log
+2026-04-25 02:27:55 ======================================================================
+2026-04-25 02:27:56 
+── Ubuntu-quannh ─────────────────────────────────────────────────────
+2026-04-25 02:27:56   [HOST   ] PASS — host 'Ubuntu-quannh' (id=10644) monitored
+2026-04-25 02:27:56   [RAW    ] PASS — all 24 monitored items present
+2026-04-25 02:27:56   [DATA   ] PASS — all items have fresh data (within 10 min)
+2026-04-25 02:27:56   [TRAPPER] PASS — all 6 AI trapper items present
+2026-04-25 02:27:56 
+── Ubuntu-quannh4 ────────────────────────────────────────────────────
+2026-04-25 02:27:57   [HOST   ] PASS — host 'Ubuntu-quannh4' (id=10648) monitored
+2026-04-25 02:27:57   [RAW    ] PASS — all 24 monitored items present
+2026-04-25 02:27:57   [DATA   ] PASS — all items have fresh data (within 10 min)
+2026-04-25 02:27:57   [TRAPPER] PASS — all 6 AI trapper items present
+2026-04-25 02:27:57 
+======================================================================
+2026-04-25 02:27:57   SUMMARY
+2026-04-25 02:27:57 ======================================================================
+2026-04-25 02:27:57   Host                     |  HOST   |   RAW   |  DATA   | TRAPPER | RESULT
+2026-04-25 02:27:57   -------------------------------------------------------------------------
+2026-04-25 02:27:57   Ubuntu-quannh            |  PASS   |  PASS   |  PASS   |  PASS   | READY
+2026-04-25 02:27:57   Ubuntu-quannh4           |  PASS   |  PASS   |  PASS   |  PASS   | READY
+2026-04-25 02:27:57   -------------------------------------------------------------------------
+2026-04-25 02:27:57   TOTAL: 2/2 host(s) ready
+2026-04-25 02:27:57 ======================================================================
+2026-04-25 02:27:57 
+✓  All hosts ready. Safe to run: python run_middleware.py --live --send

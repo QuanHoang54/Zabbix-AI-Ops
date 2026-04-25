@@ -1,0 +1,34 @@
+nohup: ignoring input
+✅ Commons loaded successfully!
+✅ Synthetic Dataset Seed Module loaded successfully!
+[05:22:23] ==== capture run 20260425_052223 ====
+[05:22:23] out_dir = /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_052223
+[05:22:23] capture hosts = ['Ubuntu-quannh', 'Ubuntu-quannh4']
+[05:22:23] attacks = ['brute_force', 'ddos', 'sqli']
+[05:22:23] phases  = warmup=180s attack=480s cooldown=120s
+[05:22:23] [capture/Ubuntu-quannh4] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_052223/Ubuntu-quannh4_all.csv
+[05:22:23] [capture/Ubuntu-quannh] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_052223/Ubuntu-quannh_all.csv
+[05:22:24] [capture/Ubuntu-quannh4] +52 rows (label=normal, total=52)
+[05:22:24] [capture/Ubuntu-quannh] +134 rows (label=normal, total=134)
+[05:22:28] ──── phase=warmup label=normal attack=brute_force ────
+[05:23:25] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=69)
+[05:23:25] [capture/Ubuntu-quannh] +46 rows (label=normal, total=180)
+[05:24:25] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=86)
+[05:24:25] [capture/Ubuntu-quannh] +46 rows (label=normal, total=226)
+[05:25:26] [capture/Ubuntu-quannh4] +19 rows (label=normal, total=105)
+[05:25:26] [capture/Ubuntu-quannh] +46 rows (label=normal, total=272)
+[05:25:28] ──── phase=attack label=brute_force attack=brute_force ────
+[05:25:28] [attack/brute_force] launching: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/bin/python -u /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/simulate_brute_force.py --target 192.168.10.20 --ssh-user quanhn --ssh-pass quan0709@ --rate 80 --duration 480
+[05:25:28] [attack/brute_force] subprocess log → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_052223/attack_brute_force.log
+[05:26:27] [capture/Ubuntu-quannh4] +17 rows (label=brute_force, total=122)
+[05:26:27] [capture/Ubuntu-quannh] +45 rows (label=brute_force, total=317)
+[05:27:28] [capture/Ubuntu-quannh4] +17 rows (label=brute_force, total=139)
+[05:27:28] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=363)
+[05:28:29] [capture/Ubuntu-quannh4] +19 rows (label=brute_force, total=158)
+[05:28:29] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=409)
+[05:29:30] [capture/Ubuntu-quannh4] +17 rows (label=brute_force, total=175)
+[05:29:30] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=455)
+[05:30:30] [capture/Ubuntu-quannh4] +17 rows (label=brute_force, total=192)
+[05:30:31] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=501)
+[05:31:31] [capture/Ubuntu-quannh4] +19 rows (label=brute_force, total=211)
+[05:31:32] [capture/Ubuntu-quannh] +46 rows (label=brute_force, total=547)

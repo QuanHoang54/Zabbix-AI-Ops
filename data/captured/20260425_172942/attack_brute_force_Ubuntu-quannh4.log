@@ -1,0 +1,239 @@
+[setup] target=172.16.10.10 user=quanhn rate=80/min duration=3600s → planning 4800 injections (~1 every 0.75s)
+[setup] loading wordlist... 4824 candidates loaded
+[setup] opening SSH master → 172.16.10.10 (ctrl=/tmp/.ssh-brute-1777113167)
+[setup] baseline auth.fail.count on target = 0
+[status] + 15.3s  sent=  14  effective_rate= 54.8/min  counter_now=14
+[status] + 31.1s  sent=  29  effective_rate= 56.0/min  counter_now=29
+[status] + 46.1s  sent=  43  effective_rate= 56.0/min  counter_now=43
+[status] + 61.9s  sent=  58  effective_rate= 56.2/min  counter_now=55
+[status] + 77.8s  sent=  73  effective_rate= 56.3/min  counter_now=57
+[status] + 93.4s  sent=  88  effective_rate= 56.6/min  counter_now=57
+[status] +109.1s  sent= 103  effective_rate= 56.6/min  counter_now=57
+[status] +125.1s  sent= 118  effective_rate= 56.6/min  counter_now=57
+[status] +141.0s  sent= 133  effective_rate= 56.6/min  counter_now=56
+[status] +156.5s  sent= 148  effective_rate= 56.7/min  counter_now=57
+[status] +172.2s  sent= 163  effective_rate= 56.8/min  counter_now=57
+[status] +187.7s  sent= 178  effective_rate= 56.9/min  counter_now=58
+[status] +203.4s  sent= 193  effective_rate= 56.9/min  counter_now=58
+[status] +219.1s  sent= 208  effective_rate= 57.0/min  counter_now=57
+[status] +234.9s  sent= 223  effective_rate= 57.0/min  counter_now=58
+[status] +250.7s  sent= 238  effective_rate= 57.0/min  counter_now=57
+[status] +266.6s  sent= 253  effective_rate= 56.9/min  counter_now=57
+[status] +282.6s  sent= 268  effective_rate= 56.9/min  counter_now=57
+[status] +298.5s  sent= 283  effective_rate= 56.9/min  counter_now=57
+[status] +313.8s  sent= 297  effective_rate= 56.8/min  counter_now=56
+[status] +329.7s  sent= 312  effective_rate= 56.8/min  counter_now=56
+[status] +344.7s  sent= 326  effective_rate= 56.7/min  counter_now=56
+[status] +360.6s  sent= 341  effective_rate= 56.7/min  counter_now=56
+[status] +376.4s  sent= 356  effective_rate= 56.7/min  counter_now=57
+[status] +392.1s  sent= 371  effective_rate= 56.8/min  counter_now=56
+[status] +407.1s  sent= 385  effective_rate= 56.7/min  counter_now=56
+[status] +422.8s  sent= 400  effective_rate= 56.8/min  counter_now=57
+[status] +438.3s  sent= 415  effective_rate= 56.8/min  counter_now=57
+[status] +453.8s  sent= 430  effective_rate= 56.9/min  counter_now=57
+[status] +469.5s  sent= 445  effective_rate= 56.9/min  counter_now=58
+[status] +485.1s  sent= 459  effective_rate= 56.8/min  counter_now=56
+[status] +500.4s  sent= 473  effective_rate= 56.7/min  counter_now=56
+[status] +516.3s  sent= 487  effective_rate= 56.6/min  counter_now=54
+[status] +532.0s  sent= 501  effective_rate= 56.5/min  counter_now=53
+[status] +547.9s  sent= 515  effective_rate= 56.4/min  counter_now=53
+[status] +563.8s  sent= 529  effective_rate= 56.3/min  counter_now=52
+[status] +578.9s  sent= 542  effective_rate= 56.2/min  counter_now=52
+[status] +594.4s  sent= 556  effective_rate= 56.1/min  counter_now=53
+[status] +609.9s  sent= 569  effective_rate= 56.0/min  counter_now=52
+[status] +625.2s  sent= 582  effective_rate= 55.9/min  counter_now=52
+[status] +641.1s  sent= 596  effective_rate= 55.8/min  counter_now=52
+[status] +656.1s  sent= 610  effective_rate= 55.8/min  counter_now=52
+[status] +671.5s  sent= 625  effective_rate= 55.8/min  counter_now=55
+[status] +687.3s  sent= 640  effective_rate= 55.9/min  counter_now=56
+[status] +703.0s  sent= 655  effective_rate= 55.9/min  counter_now=57
+[status] +718.6s  sent= 670  effective_rate= 55.9/min  counter_now=58
+[status] +734.0s  sent= 685  effective_rate= 56.0/min  counter_now=57
+[status] +749.2s  sent= 700  effective_rate= 56.1/min  counter_now=58
+[status] +764.7s  sent= 715  effective_rate= 56.1/min  counter_now=59
+[status] +780.7s  sent= 730  effective_rate= 56.1/min  counter_now=58
+[status] +796.4s  sent= 745  effective_rate= 56.1/min  counter_now=58
+[status] +812.2s  sent= 760  effective_rate= 56.1/min  counter_now=57
+[status] +828.3s  sent= 775  effective_rate= 56.1/min  counter_now=57
+[status] +843.5s  sent= 789  effective_rate= 56.1/min  counter_now=56
+[status] +859.4s  sent= 804  effective_rate= 56.1/min  counter_now=56
+[status] +875.4s  sent= 819  effective_rate= 56.1/min  counter_now=56
+[status] +890.6s  sent= 834  effective_rate= 56.2/min  counter_now=57
+[status] +906.1s  sent= 849  effective_rate= 56.2/min  counter_now=57
+[status] +921.6s  sent= 864  effective_rate= 56.2/min  counter_now=58
+[status] +937.5s  sent= 879  effective_rate= 56.3/min  counter_now=58
+[status] +953.3s  sent= 894  effective_rate= 56.3/min  counter_now=57
+[status] +968.5s  sent= 909  effective_rate= 56.3/min  counter_now=58
+[status] +983.9s  sent= 924  effective_rate= 56.3/min  counter_now=57
+[status] +999.4s  sent= 939  effective_rate= 56.4/min  counter_now=58
+[status] +1015.4s  sent= 954  effective_rate= 56.4/min  counter_now=58
+[status] +1030.5s  sent= 968  effective_rate= 56.4/min  counter_now=57
+[status] +1046.4s  sent= 983  effective_rate= 56.4/min  counter_now=57
+[status] +1062.5s  sent= 998  effective_rate= 56.4/min  counter_now=56
+[status] +1078.5s  sent=1013  effective_rate= 56.4/min  counter_now=56
+[status] +1093.5s  sent=1027  effective_rate= 56.4/min  counter_now=56
+[status] +1109.5s  sent=1042  effective_rate= 56.3/min  counter_now=56
+[status] +1125.2s  sent=1057  effective_rate= 56.4/min  counter_now=56
+[status] +1140.6s  sent=1072  effective_rate= 56.4/min  counter_now=57
+[status] +1155.7s  sent=1087  effective_rate= 56.4/min  counter_now=58
+[status] +1171.0s  sent=1102  effective_rate= 56.5/min  counter_now=58
+[status] +1186.5s  sent=1117  effective_rate= 56.5/min  counter_now=59
+[status] +1202.0s  sent=1132  effective_rate= 56.5/min  counter_now=58
+[status] +1217.4s  sent=1147  effective_rate= 56.5/min  counter_now=58
+[status] +1233.1s  sent=1162  effective_rate= 56.5/min  counter_now=58
+[status] +1248.8s  sent=1177  effective_rate= 56.6/min  counter_now=57
+[status] +1264.6s  sent=1192  effective_rate= 56.6/min  counter_now=58
+[status] +1280.5s  sent=1207  effective_rate= 56.6/min  counter_now=57
+[status] +1296.4s  sent=1222  effective_rate= 56.6/min  counter_now=57
+[status] +1311.5s  sent=1236  effective_rate= 56.5/min  counter_now=57
+[status] +1327.4s  sent=1251  effective_rate= 56.5/min  counter_now=56
+[status] +1343.3s  sent=1266  effective_rate= 56.5/min  counter_now=56
+[status] +1359.1s  sent=1281  effective_rate= 56.6/min  counter_now=56
+[status] +1374.8s  sent=1296  effective_rate= 56.6/min  counter_now=56
+[status] +1390.2s  sent=1311  effective_rate= 56.6/min  counter_now=57
+[status] +1405.5s  sent=1326  effective_rate= 56.6/min  counter_now=58
+[status] +1421.0s  sent=1341  effective_rate= 56.6/min  counter_now=58
+[status] +1436.4s  sent=1356  effective_rate= 56.6/min  counter_now=59
+[status] +1451.7s  sent=1371  effective_rate= 56.7/min  counter_now=58
+[status] +1467.1s  sent=1386  effective_rate= 56.7/min  counter_now=58
+[status] +1482.5s  sent=1401  effective_rate= 56.7/min  counter_now=59
+[status] +1498.3s  sent=1416  effective_rate= 56.7/min  counter_now=58
+[status] +1514.3s  sent=1431  effective_rate= 56.7/min  counter_now=57
+[status] +1529.8s  sent=1446  effective_rate= 56.7/min  counter_now=57
+[status] +1545.7s  sent=1461  effective_rate= 56.7/min  counter_now=57
+[status] +1561.3s  sent=1476  effective_rate= 56.7/min  counter_now=57
+[status] +1576.8s  sent=1491  effective_rate= 56.7/min  counter_now=57
+[status] +1592.4s  sent=1506  effective_rate= 56.7/min  counter_now=58
+[status] +1607.6s  sent=1521  effective_rate= 56.8/min  counter_now=58
+[status] +1622.9s  sent=1536  effective_rate= 56.8/min  counter_now=58
+[status] +1638.0s  sent=1551  effective_rate= 56.8/min  counter_now=59
+[status] +1654.1s  sent=1567  effective_rate= 56.8/min  counter_now=59
+[status] +1669.3s  sent=1582  effective_rate= 56.9/min  counter_now=59
+[status] +1684.5s  sent=1597  effective_rate= 56.9/min  counter_now=60
+[status] +1699.5s  sent=1612  effective_rate= 56.9/min  counter_now=60
+[status] +1714.5s  sent=1627  effective_rate= 56.9/min  counter_now=60
+[status] +1730.1s  sent=1642  effective_rate= 56.9/min  counter_now=59
+[status] +1745.6s  sent=1657  effective_rate= 57.0/min  counter_now=59
+[status] +1761.0s  sent=1672  effective_rate= 57.0/min  counter_now=58
+[status] +1776.6s  sent=1687  effective_rate= 57.0/min  counter_now=58
+[status] +1792.1s  sent=1702  effective_rate= 57.0/min  counter_now=58
+[status] +1808.0s  sent=1717  effective_rate= 57.0/min  counter_now=57
+[status] +1823.6s  sent=1732  effective_rate= 57.0/min  counter_now=58
+[status] +1839.1s  sent=1747  effective_rate= 57.0/min  counter_now=57
+[status] +1854.3s  sent=1762  effective_rate= 57.0/min  counter_now=58
+[status] +1869.4s  sent=1777  effective_rate= 57.0/min  counter_now=59
+[status] +1884.7s  sent=1792  effective_rate= 57.0/min  counter_now=58
+[status] +1899.9s  sent=1807  effective_rate= 57.1/min  counter_now=59
+[status] +1915.2s  sent=1822  effective_rate= 57.1/min  counter_now=59
+[status] +1930.4s  sent=1837  effective_rate= 57.1/min  counter_now=59
+[status] +1945.8s  sent=1852  effective_rate= 57.1/min  counter_now=58
+[status] +1961.0s  sent=1867  effective_rate= 57.1/min  counter_now=59
+[status] +1976.8s  sent=1882  effective_rate= 57.1/min  counter_now=58
+[status] +1992.5s  sent=1897  effective_rate= 57.1/min  counter_now=58
+[status] +2008.1s  sent=1912  effective_rate= 57.1/min  counter_now=57
+[status] +2023.8s  sent=1927  effective_rate= 57.1/min  counter_now=57
+[status] +2039.4s  sent=1942  effective_rate= 57.1/min  counter_now=58
+[status] +2054.8s  sent=1957  effective_rate= 57.1/min  counter_now=57
+[status] +2070.4s  sent=1972  effective_rate= 57.1/min  counter_now=58
+[status] +2085.6s  sent=1987  effective_rate= 57.2/min  counter_now=59
+[status] +2101.6s  sent=2003  effective_rate= 57.2/min  counter_now=59
+[status] +2116.8s  sent=2018  effective_rate= 57.2/min  counter_now=59
+[status] +2132.8s  sent=2034  effective_rate= 57.2/min  counter_now=59
+[status] +2147.9s  sent=2049  effective_rate= 57.2/min  counter_now=59
+[status] +2163.2s  sent=2064  effective_rate= 57.2/min  counter_now=59
+[status] +2178.5s  sent=2079  effective_rate= 57.3/min  counter_now=60
+[status] +2194.2s  sent=2095  effective_rate= 57.3/min  counter_now=59
+[status] +2209.7s  sent=2110  effective_rate= 57.3/min  counter_now=60
+[status] +2225.4s  sent=2125  effective_rate= 57.3/min  counter_now=59
+[status] +2241.1s  sent=2140  effective_rate= 57.3/min  counter_now=58
+[status] +2256.7s  sent=2155  effective_rate= 57.3/min  counter_now=58
+[status] +2272.2s  sent=2170  effective_rate= 57.3/min  counter_now=57
+[status] +2287.7s  sent=2185  effective_rate= 57.3/min  counter_now=58
+[status] +2303.2s  sent=2200  effective_rate= 57.3/min  counter_now=58
+[status] +2318.8s  sent=2215  effective_rate= 57.3/min  counter_now=57
+[status] +2334.0s  sent=2230  effective_rate= 57.3/min  counter_now=58
+[status] +2349.2s  sent=2245  effective_rate= 57.3/min  counter_now=58
+[status] +2364.2s  sent=2260  effective_rate= 57.4/min  counter_now=59
+[status] +2379.5s  sent=2275  effective_rate= 57.4/min  counter_now=59
+[status] +2395.3s  sent=2291  effective_rate= 57.4/min  counter_now=60
+[status] +2410.6s  sent=2306  effective_rate= 57.4/min  counter_now=60
+[status] +2426.6s  sent=2322  effective_rate= 57.4/min  counter_now=60
+[status] +2442.0s  sent=2337  effective_rate= 57.4/min  counter_now=59
+[status] +2457.8s  sent=2352  effective_rate= 57.4/min  counter_now=58
+[status] +2473.7s  sent=2367  effective_rate= 57.4/min  counter_now=58
+[status] +2489.6s  sent=2382  effective_rate= 57.4/min  counter_now=57
+[status] +2505.2s  sent=2397  effective_rate= 57.4/min  counter_now=57
+[status] +2521.1s  sent=2412  effective_rate= 57.4/min  counter_now=57
+[status] +2536.8s  sent=2427  effective_rate= 57.4/min  counter_now=57
+[status] +2552.3s  sent=2442  effective_rate= 57.4/min  counter_now=57
+[status] +2567.9s  sent=2457  effective_rate= 57.4/min  counter_now=57
+[status] +2583.1s  sent=2472  effective_rate= 57.4/min  counter_now=58
+[status] +2598.2s  sent=2487  effective_rate= 57.4/min  counter_now=58
+[status] +2614.2s  sent=2503  effective_rate= 57.4/min  counter_now=59
+[status] +2630.1s  sent=2518  effective_rate= 57.4/min  counter_now=59
+[status] +2645.1s  sent=2532  effective_rate= 57.4/min  counter_now=58
+[status] +2660.3s  sent=2547  effective_rate= 57.4/min  counter_now=58
+[status] +2675.5s  sent=2562  effective_rate= 57.5/min  counter_now=58
+[status] +2691.3s  sent=2577  effective_rate= 57.5/min  counter_now=58
+[status] +2707.1s  sent=2592  effective_rate= 57.4/min  counter_now=58
+[status] +2722.9s  sent=2607  effective_rate= 57.4/min  counter_now=57
+[status] +2738.8s  sent=2622  effective_rate= 57.4/min  counter_now=56
+[status] +2754.4s  sent=2637  effective_rate= 57.4/min  counter_now=57
+[status] +2769.8s  sent=2652  effective_rate= 57.4/min  counter_now=57
+[status] +2785.3s  sent=2667  effective_rate= 57.5/min  counter_now=58
+[status] +2800.8s  sent=2682  effective_rate= 57.5/min  counter_now=58
+[status] +2816.0s  sent=2697  effective_rate= 57.5/min  counter_now=58
+[status] +2831.4s  sent=2712  effective_rate= 57.5/min  counter_now=59
+[status] +2846.7s  sent=2727  effective_rate= 57.5/min  counter_now=59
+[status] +2861.8s  sent=2742  effective_rate= 57.5/min  counter_now=59
+[status] +2877.0s  sent=2757  effective_rate= 57.5/min  counter_now=59
+[status] +2892.9s  sent=2772  effective_rate= 57.5/min  counter_now=58
+[status] +2908.5s  sent=2787  effective_rate= 57.5/min  counter_now=58
+[status] +2924.1s  sent=2802  effective_rate= 57.5/min  counter_now=57
+[status] +2939.8s  sent=2817  effective_rate= 57.5/min  counter_now=57
+[status] +2955.4s  sent=2832  effective_rate= 57.5/min  counter_now=58
+[status] +2971.1s  sent=2847  effective_rate= 57.5/min  counter_now=57
+[status] +2986.1s  sent=2861  effective_rate= 57.5/min  counter_now=57
+[status] +3001.6s  sent=2876  effective_rate= 57.5/min  counter_now=58
+[status] +3017.1s  sent=2891  effective_rate= 57.5/min  counter_now=57
+[status] +3033.0s  sent=2906  effective_rate= 57.5/min  counter_now=57
+[status] +3048.2s  sent=2920  effective_rate= 57.5/min  counter_now=57
+[status] +3063.7s  sent=2934  effective_rate= 57.5/min  counter_now=55
+[status] +3079.6s  sent=2949  effective_rate= 57.5/min  counter_now=56
+[status] +3095.6s  sent=2964  effective_rate= 57.4/min  counter_now=55
+[status] +3111.5s  sent=2979  effective_rate= 57.4/min  counter_now=56
+[status] +3127.2s  sent=2994  effective_rate= 57.4/min  counter_now=57
+[status] +3143.1s  sent=3009  effective_rate= 57.4/min  counter_now=57
+[status] +3158.9s  sent=3024  effective_rate= 57.4/min  counter_now=57
+[status] +3174.7s  sent=3039  effective_rate= 57.4/min  counter_now=56
+[status] +3190.6s  sent=3054  effective_rate= 57.4/min  counter_now=57
+[status] +3206.6s  sent=3069  effective_rate= 57.4/min  counter_now=57
+[status] +3222.7s  sent=3084  effective_rate= 57.4/min  counter_now=56
+[status] +3238.4s  sent=3099  effective_rate= 57.4/min  counter_now=57
+[status] +3254.0s  sent=3114  effective_rate= 57.4/min  counter_now=57
+[status] +3269.6s  sent=3129  effective_rate= 57.4/min  counter_now=57
+[status] +3284.9s  sent=3144  effective_rate= 57.4/min  counter_now=57
+[status] +3300.3s  sent=3159  effective_rate= 57.4/min  counter_now=58
+[status] +3315.3s  sent=3174  effective_rate= 57.4/min  counter_now=59
+[status] +3330.7s  sent=3189  effective_rate= 57.4/min  counter_now=58
+[status] +3346.0s  sent=3204  effective_rate= 57.5/min  counter_now=59
+[status] +3361.3s  sent=3219  effective_rate= 57.5/min  counter_now=59
+[status] +3376.9s  sent=3234  effective_rate= 57.5/min  counter_now=58
+[status] +3392.3s  sent=3249  effective_rate= 57.5/min  counter_now=58
+[status] +3408.0s  sent=3264  effective_rate= 57.5/min  counter_now=58
+[status] +3423.7s  sent=3279  effective_rate= 57.5/min  counter_now=57
+[status] +3439.3s  sent=3294  effective_rate= 57.5/min  counter_now=58
+[status] +3454.9s  sent=3309  effective_rate= 57.5/min  counter_now=57
+[status] +3470.7s  sent=3324  effective_rate= 57.5/min  counter_now=57
+[status] +3486.4s  sent=3339  effective_rate= 57.5/min  counter_now=57
+[status] +3501.9s  sent=3354  effective_rate= 57.5/min  counter_now=57
+[status] +3517.3s  sent=3369  effective_rate= 57.5/min  counter_now=58
+[status] +3532.7s  sent=3384  effective_rate= 57.5/min  counter_now=58
+[status] +3547.9s  sent=3399  effective_rate= 57.5/min  counter_now=58
+[status] +3563.3s  sent=3414  effective_rate= 57.5/min  counter_now=59
+[status] +3578.6s  sent=3429  effective_rate= 57.5/min  counter_now=58
+[status] +3594.0s  sent=3444  effective_rate= 57.5/min  counter_now=58
+[status] +3609.4s  sent=3459  effective_rate= 57.5/min  counter_now=59
+[status] +3624.7s  sent=3474  effective_rate= 57.5/min  counter_now=59
+[status] +3640.2s  sent=3489  effective_rate= 57.5/min  counter_now=58
+[status] +3655.9s  sent=3504  effective_rate= 57.5/min  counter_now=58

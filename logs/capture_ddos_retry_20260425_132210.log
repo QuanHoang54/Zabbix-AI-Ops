@@ -1,0 +1,55 @@
+✅ Commons loaded successfully!
+✅ Synthetic Dataset Seed Module loaded successfully!
+[13:22:15] ==== capture run 20260425_132215 ====
+[13:22:15] out_dir = /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_132215
+[13:22:15] capture hosts = ['Ubuntu-quannh', 'Ubuntu-quannh4']
+[13:22:15] attack targets = ['Ubuntu-quannh4']
+[13:22:15] attacks = ['ddos']
+[13:22:15] phases  = warmup=180s attack=480s cooldown=120s
+[13:22:16] [capture/Ubuntu-quannh4] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_132215/Ubuntu-quannh4_all.csv
+[13:22:16] [capture/Ubuntu-quannh] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_132215/Ubuntu-quannh_all.csv
+[13:22:20] ──── phase=warmup label=normal attack=ddos ────
+[13:22:20] [capture/Ubuntu-quannh] +132 rows (label=normal, total=132)
+[13:22:20] [capture/Ubuntu-quannh4] +52 rows (label=normal, total=52)
+[13:23:20] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=69)
+[13:23:20] [capture/Ubuntu-quannh] +45 rows (label=normal, total=177)
+[13:24:21] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=86)
+[13:24:21] [capture/Ubuntu-quannh] +46 rows (label=normal, total=223)
+[13:25:20] ──── phase=attack label=ddos attack=ddos ────
+[13:25:20] [attack/ddos/Ubuntu-quannh4] launching: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/bin/python -u /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/simulate_ddos.py --target 172.16.10.10 --ssh-user quanhn --ssh-pass quan0709@ --bursts-per-cycle 200 --duration 480
+[13:25:20] [attack/ddos/Ubuntu-quannh4] subprocess log → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_132215/attack_ddos_Ubuntu-quannh4.log
+[13:25:22] [capture/Ubuntu-quannh4] +19 rows (label=ddos, total=105)
+[13:25:22] [capture/Ubuntu-quannh] +45 rows (label=ddos, total=268)
+[13:26:23] [capture/Ubuntu-quannh4] +17 rows (label=ddos, total=122)
+[13:26:23] [capture/Ubuntu-quannh] +44 rows (label=ddos, total=312)
+[13:27:24] [capture/Ubuntu-quannh4] +17 rows (label=ddos, total=139)
+[13:27:24] [capture/Ubuntu-quannh] +44 rows (label=ddos, total=356)
+[13:28:25] [capture/Ubuntu-quannh4] +18 rows (label=ddos, total=157)
+[13:28:26] [capture/Ubuntu-quannh] +44 rows (label=ddos, total=400)
+[13:29:26] [capture/Ubuntu-quannh4] +16 rows (label=ddos, total=173)
+[13:29:26] [capture/Ubuntu-quannh] +42 rows (label=ddos, total=442)
+[13:30:27] [capture/Ubuntu-quannh4] +16 rows (label=ddos, total=189)
+[13:30:28] [capture/Ubuntu-quannh] +42 rows (label=ddos, total=484)
+[13:31:28] [capture/Ubuntu-quannh4] +16 rows (label=ddos, total=205)
+[13:31:29] [capture/Ubuntu-quannh] +45 rows (label=ddos, total=529)
+Item 'apache.5xx.count' returned no data — column filled with NaN
+Item 'apache.4xx.count' returned no data — column filled with NaN
+[13:32:29] [capture/Ubuntu-quannh4] +17 rows (label=ddos, total=222)
+[13:32:30] [capture/Ubuntu-quannh] +47 rows (label=ddos, total=576)
+Item 'apache.5xx.count' returned no data — column filled with NaN
+Item 'apache.4xx.count' returned no data — column filled with NaN
+[13:33:30] [capture/Ubuntu-quannh4] +15 rows (label=ddos, total=237)
+[13:33:31] [capture/Ubuntu-quannh] +41 rows (label=ddos, total=617)
+[13:33:31] [attack/ddos/Ubuntu-quannh4] exit=0
+[13:33:31] ──── phase=cooldown label=normal attack=ddos ────
+[13:34:31] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=254)
+[13:34:31] [capture/Ubuntu-quannh] +45 rows (label=normal, total=662)
+[13:35:31] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=271)
+[13:35:32] [capture/Ubuntu-quannh] +45 rows (label=normal, total=707)
+[13:36:32] [capture/Ubuntu-quannh4] +18 rows (label=normal, total=289)
+[13:36:33] [capture/Ubuntu-quannh] +46 rows (label=normal, total=753)
+[13:36:36] [capture/Ubuntu-quannh4] stopped — total rows=289
+[13:36:36] [capture/Ubuntu-quannh] stopped — total rows=753
+[13:36:36] [slice] Ubuntu-quannh/ddos: 394 rows → Ubuntu-quannh_ddos.csv
+[13:36:36] [slice] Ubuntu-quannh4/ddos: 151 rows → Ubuntu-quannh4_ddos.csv
+[13:36:36] ==== done — outputs in /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_132215 ====

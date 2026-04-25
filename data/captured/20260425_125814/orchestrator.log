@@ -1,0 +1,31 @@
+[12:58:14] ==== capture run 20260425_125814 ====
+[12:58:14] out_dir = /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814
+[12:58:14] capture hosts = ['Ubuntu-quannh', 'Ubuntu-quannh4']
+[12:58:14] attack targets = ['Ubuntu-quannh4']
+[12:58:14] attacks = ['ddos']
+[12:58:14] phases  = warmup=180s attack=480s cooldown=120s
+[12:58:15] [capture/Ubuntu-quannh] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814/Ubuntu-quannh_all.csv
+[12:58:15] [capture/Ubuntu-quannh4] started → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814/Ubuntu-quannh4_all.csv
+[12:58:15] [capture/Ubuntu-quannh4] +51 rows (label=normal, total=51)
+[12:58:15] [capture/Ubuntu-quannh] +133 rows (label=normal, total=133)
+[12:58:19] ──── phase=warmup label=normal attack=ddos ────
+[12:59:16] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=68)
+[12:59:16] [capture/Ubuntu-quannh] +45 rows (label=normal, total=178)
+[13:00:17] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=85)
+[13:00:17] [capture/Ubuntu-quannh] +44 rows (label=normal, total=222)
+[13:01:17] [capture/Ubuntu-quannh4] +20 rows (label=normal, total=105)
+[13:01:17] [capture/Ubuntu-quannh] +46 rows (label=normal, total=268)
+[13:01:19] ──── phase=attack label=ddos attack=ddos ────
+[13:01:19] [attack/ddos/Ubuntu-quannh4] launching: /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/.venv/bin/python -u /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/simulate_ddos.py --target 172.16.10.10 --ssh-user quanhn --ssh-pass quan0709@ --bursts-per-cycle 200 --duration 480
+[13:01:19] [attack/ddos/Ubuntu-quannh4] subprocess log → /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814/attack_ddos_Ubuntu-quannh4.log
+[13:01:35] [attack/ddos/Ubuntu-quannh4] exit=0
+[13:01:35] ──── phase=cooldown label=normal attack=ddos ────
+[13:02:18] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=122)
+[13:02:18] [capture/Ubuntu-quannh] +46 rows (label=normal, total=314)
+[13:03:19] [capture/Ubuntu-quannh4] +17 rows (label=normal, total=139)
+[13:03:19] [capture/Ubuntu-quannh] +44 rows (label=normal, total=358)
+[13:04:19] [capture/Ubuntu-quannh4] +19 rows (label=normal, total=158)
+[13:04:19] [capture/Ubuntu-quannh] +44 rows (label=normal, total=402)
+[13:04:40] [capture/Ubuntu-quannh4] stopped — total rows=158
+[13:04:40] [capture/Ubuntu-quannh] stopped — total rows=402
+[13:04:40] ==== done — outputs in /home/nhquan/Documents/Project/Zabbix/ZabbixOpsML/data/captured/20260425_125814 ====

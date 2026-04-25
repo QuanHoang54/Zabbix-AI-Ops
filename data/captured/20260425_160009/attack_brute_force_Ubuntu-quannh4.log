@@ -1,0 +1,7 @@
+[setup] target=172.16.10.10 user=quanhn rate=80/min duration=1s → planning 1 injections (~1 every 0.75s)
+[setup] loading wordlist... 120 candidates loaded
+[setup] opening SSH master → 172.16.10.10 (ctrl=/tmp/.ssh-brute-1777107704)
+[setup] baseline auth.fail.count on target = 0
+[warn] inject #1 failed (continuing)
+
+[done] sent=0 in 1.0s (actual_rate=0.0/min)  final_counter=0

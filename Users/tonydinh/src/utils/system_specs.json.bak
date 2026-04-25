@@ -1,0 +1,57 @@
+{
+  "_description": "System hardware specs for Ubuntu-quannh Zabbix host. Adjust for different targets.",
+  "_calibrated_from": "zabbix_10k.csv (10,077 rows, 60s sampling, real production data)",
+  "_last_updated": "2026-04-03",
+
+  "cpu_cores": 4,
+  "mem_total_gb": 3.78,
+  "swap_total_gb": 2.09,
+  "disk_total_gb": 50.0,
+  "disk_max_iops": 200,
+  "nic_bandwidth_mbps": 1000,
+  "sampling_interval_sec": 60,
+
+  "baseline": {
+    "cpu_user_pct":    {"mean": 8.0,    "std": 6.0,    "p05": 1.45,  "p95": 98.10, "note": "Quiet: 2-15%, spikes from cron/updates"},
+    "cpu_system_pct":  {"mean": 3.0,    "std": 2.5,    "p05": 1.14,  "p95": 20.74, "note": "Kernel overhead, rises with I/O and net"},
+    "cpu_iowait_pct":  {"mean": 0.05,   "std": 0.08,   "p05": 0.00,  "p95": 0.33,  "note": "Near zero unless disk is busy"},
+    "cpu_idle_pct":    {"mean": 89.0,   "std": 6.0,    "p05": 0.00,  "p95": 97.51, "note": "Remainder = 100 - user - system - iowait"},
+    "mem_used_pct":    {"mean": 52.0,   "std": 10.0,   "p05": 34.66, "p95": 75.75, "note": "3.78 GB total, buffers/cache included"},
+    "swap_used_pct":   {"mean": 3.0,    "std": 4.0,    "p05": 0.00,  "p95": 74.95, "note": "2.09 GB total, near-zero in normal ops"},
+    "disk_used_pct":   {"mean": 33.0,   "std": 2.0,    "p05": 30.64, "p95": 96.95, "note": "Root partition, grows with logs/data"},
+    "disk_read_rate":  {"mean": 0.5,    "std": 2.0,    "p05": 0.00,  "p95": 14.42, "note": "ops/s, HDD sda, bursty"},
+    "disk_write_rate": {"mean": 4.0,    "std": 3.0,    "p05": 2.36,  "p95": 76.03, "note": "ops/s, journaling + syslog baseline"},
+    "net_in_bytes":    {"mean": 3500.0, "std": 3000.0, "p05": 2254,  "p95": 623979,"note": "B/s on ens33, 1Gbps NIC"},
+    "net_out_bytes":   {"mean": 3500.0, "std": 2000.0, "p05": 2011,  "p95": 32592, "note": "B/s, typically < inbound"}
+  },
+
+  "baseline_correlation": [
+    [ 1.000,  0.216, -0.069, -0.957,  0.166, -0.006, -0.254,  0.033,  0.075,  0.069,  0.188],
+    [ 0.216,  1.000,  0.163, -0.375, -0.111,  0.383,  0.178,  0.227,  0.484,  0.150,  0.273],
+    [-0.069,  0.163,  1.000, -0.009,  0.053,  0.148,  0.014,  0.759,  0.512,  0.034,  0.098],
+    [-0.957, -0.375, -0.009,  1.000, -0.135, -0.096,  0.158, -0.102, -0.190, -0.095, -0.232],
+    [ 0.166, -0.111,  0.053, -0.135,  1.000,  0.204, -0.196,  0.136, -0.065,  0.097,  0.330],
+    [-0.006,  0.383,  0.148, -0.096,  0.204,  1.000,  0.297,  0.168,  0.335,  0.028,  0.232],
+    [-0.254,  0.178,  0.014,  0.158, -0.196,  0.297,  1.000, -0.036,  0.166, -0.045, -0.102],
+    [ 0.033,  0.227,  0.759, -0.102,  0.136,  0.168, -0.036,  1.000,  0.704,  0.084,  0.177],
+    [ 0.075,  0.484,  0.512, -0.190, -0.065,  0.335,  0.166,  0.704,  1.000,  0.012,  0.090],
+    [ 0.069,  0.150,  0.034, -0.095,  0.097,  0.028, -0.045,  0.084,  0.012,  1.000,  0.336],
+    [ 0.188,  0.273,  0.098, -0.232,  0.330,  0.232, -0.102,  0.177,  0.090,  0.336,  1.000]
+  ],
+
+  "_correlation_order": [
+    "cpu_user_pct", "cpu_system_pct", "cpu_iowait_pct", "cpu_idle_pct",
+    "mem_used_pct", "swap_used_pct", "disk_used_pct",
+    "disk_read_rate", "disk_write_rate", "net_in_bytes", "net_out_bytes"
+  ],
+
+  "_key_correlations": {
+    "cpu_user ↔ cpu_idle": -0.957,
+    "cpu_iowait ↔ disk_read": 0.759,
+    "disk_read ↔ disk_write": 0.704,
+    "cpu_system ↔ disk_write": 0.484,
+    "cpu_iowait ↔ disk_write": 0.512,
+    "net_in ↔ net_out": 0.336,
+    "cpu_system ↔ swap_used": 0.383
+  }
+}

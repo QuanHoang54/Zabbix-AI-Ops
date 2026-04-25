@@ -1,0 +1,54 @@
+{
+  "run_ts": "20260425_160009",
+  "capture_hosts": [
+    "Ubuntu-quannh",
+    "Ubuntu-quannh4"
+  ],
+  "attack_targets": [
+    "Ubuntu-quannh4"
+  ],
+  "attacks": [
+    "brute_force"
+  ],
+  "phases": {
+    "warmup": 90,
+    "attack": 1,
+    "cooldown": 1
+  },
+  "timeline": [
+    {
+      "phase": "warmup",
+      "attack": "brute_force",
+      "label": "normal",
+      "start": "2026-04-25T16:00:14",
+      "end": "2026-04-25T16:01:44",
+      "seconds": 90
+    },
+    {
+      "phase": "attack",
+      "attack": "brute_force",
+      "label": "brute_force",
+      "start": "2026-04-25T16:01:44",
+      "end": "2026-04-25T16:01:48",
+      "seconds": 1,
+      "targets": [
+        "Ubuntu-quannh4"
+      ],
+      "exit_codes": {
+        "Ubuntu-quannh4": 0
+      }
+    },
+    {
+      "phase": "cooldown",
+      "attack": "brute_force",
+      "label": "normal",
+      "start": "2026-04-25T16:01:48",
+      "end": "2026-04-25T16:01:49",
+      "seconds": 1
+    }
+  ],
+  "csvs": [
+    "data/captured/20260425_160009/Ubuntu-quannh_all.csv",
+    "data/captured/20260425_160009/Ubuntu-quannh4_all.csv"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "hostname": "Ubuntu-quannh",
+  "offset": 8.419829845428467,
+  "computed_at": "2026-04-25T02:00:41",
+  "method": "p75",
+  "n_samples": 667,
+  "raw_min": 3.6027114391326904,
+  "raw_max": 35.882503509521484,
+  "raw_mean": 7.518783945372437,
+  "window_minutes": 15
+}
