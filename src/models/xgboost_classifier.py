@@ -62,11 +62,20 @@ _BASELINE_REF: Dict[str, tuple] = {
 #                data_exfiltration must have LOW tcp_syn_recv to
 #                distinguish from reflected ddos_flood).
 _CLASS_SIGNATURES: Dict[str, dict] = {
-    # ddos_flood: tcp_syn_recv elevated AND (net_in OR net_out elevated)
+    # ddos_flood (post-gate, soft): require tcp_syn_recv elevated AND
+    # (net_in OR net_out OR tcp_established elevated). The second group
+    # now also accepts elevated tcp_established so pure SYN floods that
+    # leak some half-completed handshakes still pass without needing the
+    # net_in/out features (which are tiny under hping3 -S --flood since
+    # SYN packets are only 64 bytes).
+    # Pure SYN floods with tcp_syn_recv >= 2.0σ are caught earlier by
+    # _HARD_OVERRIDES (priority 3 below) and never reach this gate.
     'ddos_flood': {
         'require': [
             [('tcp_syn_recv', 1.5)],
-            [('net_in_bytes', 1.5), ('net_out_bytes', 2.0)],
+            [('net_in_bytes', 1.5),
+             ('net_out_bytes', 2.0),
+             ('tcp_established', 2.0)],
         ],
         'forbid': [],
     },
@@ -144,7 +153,7 @@ _HARD_OVERRIDES = [
     {
         'attack': 'ddos_flood',
         'groups': [
-            [('tcp_syn_recv', 3.0)],                                 # (a) SYN-flood
+            [('tcp_syn_recv', 2.0)],                                 # (a) SYN-flood (hping3 -S --flood)
             [('tcp_established', 3.0), ('net_in_bytes', 3.0)],       # (b) net_in flood
             [('tcp_established', 3.0), ('net_out_bytes', 3.0)],      # (b) reflected
             [('tcp_established', 3.5), ('http_req_rate', 4.0)],      # (c) L7/HTTP flood

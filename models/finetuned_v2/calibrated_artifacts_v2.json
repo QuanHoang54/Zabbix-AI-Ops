@@ -65,11 +65,32 @@
     "http_req_rate"
   ],
   "calibration": {
-    "warning": 0.16841092705726624,
-    "high": 0.7396926283836365,
-    "disaster": 4.474422454833984
+    "warning": 12.043113136291504,
+    "high": 18.52786636352539,
+    "disaster": 37.05573272705078
   },
-  "threshold_p95": 0.16841092705726624,
-  "threshold_p99": 0.7396926283836365,
-  "threshold_mean_3std": 4.474422454833984
+  "threshold_p95": 12.043113136291504,
+  "threshold_p99": 18.52786636352539,
+  "threshold_mean_3std": 37.05573272705078,
+  "recalibration": {
+    "source": "D:\\ZabbixAIOps\\ZabbixOpsML\\data\\captured\\all.csv",
+    "normal_rows": 257,
+    "sequences": 248,
+    "error_mean": 8.583702087402344,
+    "error_std": 0.5826433300971985,
+    "error_median": 8.849616050720215,
+    "error_max": 9.27808666229248,
+    "percentiles": {
+      "p50": 8.849616050720215,
+      "p75": 8.932989120483398,
+      "p90": 9.20096206665039,
+      "p95": 9.235969543457031,
+      "p97": 9.245981216430664,
+      "p99": 9.263933181762695,
+      "p99.5": 9.273031234741211,
+      "p99.9": 9.27707576751709
+    },
+    "rule": "warn=filtered_p99*1.3, high=filtered_p99*2.0, disaster=filtered_p99*4.0 (MAD-filtered normals)",
+    "timestamp": "2026-04-25T21:10:49"
+  }
 }

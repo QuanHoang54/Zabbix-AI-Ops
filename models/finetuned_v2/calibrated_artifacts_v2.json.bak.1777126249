@@ -1,0 +1,75 @@
+{
+  "n_features": 21,
+  "window_size": 10,
+  "n_sequences": 93419,
+  "n_csv_files": 9,
+  "error_mean": 0.07560460269451141,
+  "error_std": 1.4727436304092407,
+  "error_median": 0.01203729398548603,
+  "error_max": 148.073974609375,
+  "thresholds": {
+    "warning": 0.16841092705726624,
+    "high": 0.7396926283836365,
+    "disaster": 4.474422454833984
+  },
+  "percentiles": {
+    "p50": 0.01203729398548603,
+    "p75": 0.02970217540860176,
+    "p90": 0.08394528180360794,
+    "p95": 0.16841092705726624,
+    "p97": 0.30138441920280457,
+    "p99": 0.7396926283836365,
+    "p99.5": 1.247880458831787,
+    "p99.9": 4.474422454833984
+  },
+  "threshold_config": {
+    "warning_percentile": 95.0,
+    "high_percentile": 99.0,
+    "disaster_percentile": 99.9
+  },
+  "hyperparameters": {
+    "n_features": 21,
+    "window_size": 10,
+    "latent_dim": 32,
+    "encoder_units": [
+      64,
+      32
+    ],
+    "decoder_units": [
+      32,
+      64
+    ],
+    "dropout_rate": 0.2
+  },
+  "feature_cols": [
+    "cpu_user_pct",
+    "cpu_system_pct",
+    "cpu_iowait_pct",
+    "cpu_idle_pct",
+    "mem_used_pct",
+    "swap_used_pct",
+    "disk_used_pct",
+    "disk_read_rate",
+    "disk_write_rate",
+    "net_in_bytes",
+    "net_out_bytes",
+    "tcp_established",
+    "tcp_syn_recv",
+    "tcp_time_wait",
+    "proc_num",
+    "ctx_switches",
+    "auth_fail_count",
+    "http_sqli_pattern_count",
+    "http_5xx_count",
+    "http_4xx_count",
+    "http_req_rate"
+  ],
+  "calibration": {
+    "warning": 0.16841092705726624,
+    "high": 0.7396926283836365,
+    "disaster": 4.474422454833984
+  },
+  "threshold_p95": 0.16841092705726624,
+  "threshold_p99": 0.7396926283836365,
+  "threshold_mean_3std": 4.474422454833984
+}

@@ -103,6 +103,12 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
         er = host_state.notifier.record(latest, f"{hostname}/{source}")
         if er['notified']:
             email_msg = er['message']
+            # Per-host "fresh start": clear severity-smoother history so the
+            # next iteration evaluates from current score only, not the
+            # tail of the just-alerted streak. Email-tracker is already
+            # reset internally by AnomalyEmailNotifier on successful send.
+            host_state.smoother.reset()
+            email_msg = (email_msg or '') + ' [smoother reset]'
 
     return {
         'hostname': hostname, 'ts': ts, 'iteration': iteration,

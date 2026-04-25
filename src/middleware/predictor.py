@@ -238,6 +238,10 @@ class SeveritySmoother:
         smoothed['is_anomaly'] = smoothed_code > 0
         return smoothed
 
+    def reset(self) -> None:
+        """Clear the sliding history (post-alert "fresh start")."""
+        self._history.clear()
+
     def reset(self):
         """Clear history (e.g. on scenario change)."""
         self._history.clear()
