@@ -45,6 +45,10 @@ class HostState:
     smoother: SeveritySmoother = field(default_factory=lambda: SeveritySmoother(window=3, min_hits=2))
     notifier: Optional[AnomalyEmailNotifier] = None
 
+    def configure_smoother(self, disaster_threshold: float, emergency_multiplier: float = 10.0) -> None:
+        self.smoother.disaster_threshold = disaster_threshold
+        self.smoother.emergency_multiplier = emergency_multiplier
+
 
 def _process_host(host_state, iteration, scenario, *, live, zapi, model, classifier,
                   scaler, feature_cols, window_size, thresholds, device, dry_run,
@@ -119,6 +123,7 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
         'attack_type': latest['attack_type'],
         'attack_confidence': latest['attack_confidence'],
         'is_anomaly': latest['is_anomaly'],
+        'emergency_bypass': latest.get('emergency_bypass', False),
         'send_msg': send_msg, 'email_msg': email_msg,
     }
 
@@ -127,6 +132,8 @@ def _print_result(r):
     sev = r['severity']
     c = _SEV_COLORS.get(sev, '0')
     smooth_note = f" (raw={r['raw_severity']})" if r['raw_severity'] != sev else ""
+    if r.get('emergency_bypass'):
+        smooth_note += " [EMERGENCY]"
     phase = f" \033[36m[{r['phase_label']}]\033[0m" if r['phase_label'] else ""
     with _print_lock:
         print(f"[{r['ts']}] {r['hostname']:<22s}{phase} src={r['source']:<18s} "
@@ -186,6 +193,13 @@ def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=Fals
         print(f"  XGBoost:   disabled / not found")
 
     host_states = {h: HostState(hostname=h) for h in hosts}
+    # Wire emergency-bypass: catastrophic spikes (>10x disaster threshold)
+    # skip smoothing so attacks are caught on the first window.
+    _emerg_mult = float(os.getenv('SMOOTHER_EMERGENCY_MULTIPLIER', '10.0'))
+    for _hs in host_states.values():
+        _hs.configure_smoother(thresholds['disaster'], _emerg_mult)
+    print(f"  Smoother:  emergency-bypass when raw_score > {thresholds['disaster'] * _emerg_mult:.2f} "
+          f"(disaster x{_emerg_mult:g})")
     sample_notifier = AnomalyEmailNotifier()
     if sample_notifier.enabled:
         print(f"  Email:     ON -> {len(sample_notifier.recipients)} recipient(s) (per-host)")

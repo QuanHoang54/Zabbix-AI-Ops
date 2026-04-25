@@ -190,6 +190,10 @@ class SeveritySmoother:
     severity is the maximum code that appears at least ``min_hits``
     times in the last ``window`` observations.
 
+    An **emergency bypass** skips smoothing for catastrophic spikes:
+    if ``raw_score > disaster_threshold * emergency_multiplier``, the
+    raw severity is returned immediately (history is still updated).
+
     Parameters
     ----------
     window : int
@@ -197,13 +201,24 @@ class SeveritySmoother:
     min_hits : int
         Minimum consecutive-ish hits at a severity level to confirm it
         (default: 2).  A single spike gets downgraded.
+    disaster_threshold : float, optional
+        The MSE value of the Disaster band. Required for the emergency
+        bypass to fire.  If None, bypass is disabled.
+    emergency_multiplier : float
+        Bypass smoothing when ``raw_score > disaster_threshold * multiplier``
+        (default: 10.0). Caught real DDoS captures sit at ~94000x; ambient
+        noise spikes stay <2x. 10x is the safe middle.
     """
 
     _SEV_NAMES = {0: 'Normal', 1: 'Warning', 2: 'High', 3: 'Disaster'}
 
-    def __init__(self, window: int = 3, min_hits: int = 2):
+    def __init__(self, window: int = 3, min_hits: int = 2,
+                 disaster_threshold: Optional[float] = None,
+                 emergency_multiplier: float = 10.0):
         self.window = window
         self.min_hits = min_hits
+        self.disaster_threshold = disaster_threshold
+        self.emergency_multiplier = emergency_multiplier
         self._history: List[int] = []
 
     def smooth(self, prediction: Dict) -> Dict:
@@ -218,17 +233,26 @@ class SeveritySmoother:
         if len(self._history) > self.window:
             self._history = self._history[-self.window:]
 
-        # Find the highest severity that has enough support
-        smoothed_code = 0
-        for code in range(3, -1, -1):
-            if self._history.count(code) >= self.min_hits:
-                smoothed_code = code
-                break
-            # Also count *higher* codes as support for lower levels
-            count_at_or_above = sum(1 for c in self._history if c >= code)
-            if count_at_or_above >= self.min_hits:
-                smoothed_code = code
-                break
+        # ── Emergency bypass: catastrophic spike → trust it immediately ──
+        emergency = False
+        if (self.disaster_threshold is not None
+                and raw_code == 3
+                and prediction.get('anomaly_score', 0.0)
+                    > self.disaster_threshold * self.emergency_multiplier):
+            smoothed_code = 3
+            emergency = True
+        else:
+            # Find the highest severity that has enough support
+            smoothed_code = 0
+            for code in range(3, -1, -1):
+                if self._history.count(code) >= self.min_hits:
+                    smoothed_code = code
+                    break
+                # Also count *higher* codes as support for lower levels
+                count_at_or_above = sum(1 for c in self._history if c >= code)
+                if count_at_or_above >= self.min_hits:
+                    smoothed_code = code
+                    break
 
         smoothed = prediction.copy()
         smoothed['raw_severity'] = prediction['severity']
@@ -236,14 +260,11 @@ class SeveritySmoother:
         smoothed['severity'] = self._SEV_NAMES[smoothed_code]
         smoothed['severity_code'] = smoothed_code
         smoothed['is_anomaly'] = smoothed_code > 0
+        smoothed['emergency_bypass'] = emergency
         return smoothed
 
     def reset(self) -> None:
         """Clear the sliding history (post-alert "fresh start")."""
-        self._history.clear()
-
-    def reset(self):
-        """Clear history (e.g. on scenario change)."""
         self._history.clear()
 
 
