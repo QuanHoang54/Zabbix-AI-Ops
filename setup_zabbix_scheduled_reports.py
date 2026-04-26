@@ -62,6 +62,7 @@ from src.middleware.config import (  # noqa: E402
     ZABBIX_API_USER,
     ZABBIX_HOSTNAMES,
     ZABBIX_SERVER_URL,
+    dashboard_name as _dashboard_name,
 )
 from setup_zabbix_dashboard import ZabbixSetup  # noqa: E402
 
@@ -211,7 +212,7 @@ def run_check(setup: ZabbixSetup, hosts: List[str]) -> int:
     print(f"\n  Per-host dashboards (one per client):")
     missing = []
     for host in hosts:
-        dash_name = f"AIOps — {host}"
+        dash_name = _dashboard_name(host)
         dash = _find_dashboard(setup, dash_name)
         if dash:
             print(f"    [OK]   {host}: '{dash_name}' (id={dash['dashboardid']})")
@@ -259,7 +260,7 @@ def create_one(
         print(f"    [SKIP] already exists (id={existing['reportid']})")
         return True
 
-    dash_name = f"AIOps — {host}"
+    dash_name = _dashboard_name(host)
     dash = _find_dashboard(setup, dash_name)
     if not dash:
         print(f"    [FAIL] dashboard '{dash_name}' not found — "

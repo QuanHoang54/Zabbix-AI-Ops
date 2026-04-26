@@ -18,6 +18,7 @@ from src.middleware.config import (
     ZABBIX_SERVER_URL, ZABBIX_API_USER, ZABBIX_API_PASSWORD,
     ZABBIX_HOSTNAMES, ZABBIX_SENDER_IP, ZABBIX_SENDER_PORT,
     FETCH_MINUTES, HOST_WORKERS, XGBOOST_MIN_CONFIDENCE,
+    REPORT_INTERVAL_SEC,
     display_name,
 )
 from src.middleware.predictor import (
@@ -30,6 +31,7 @@ from src.middleware.simulator import (
     SCENARIOS, DEMO_SCENARIOS, simulate_data,
     get_demo_phase, get_demo_total_iterations,
 )
+from src.middleware import report_logger
 
 _SRC_DIR = os.path.join(os.path.dirname(__file__), '..', '..', 'Users', 'tonydinh', 'src')
 sys.path.insert(0, os.path.abspath(_SRC_DIR))
@@ -69,6 +71,22 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
     else:
         df = simulate_data(window_size, scenario)
         source = f'sim:{scenario}'
+
+    # Capture last fetched feature row for the daily/window report.
+    try:
+        if df is not None and len(df) > 0:
+            _last = df.iloc[-1]
+            _feat_ts = None
+            if hasattr(df, 'index') and len(df.index) > 0:
+                _feat_ts = df.index[-1]
+            report_logger.log_features(
+                hostname=hostname, display_name=label,
+                iteration=iteration, source=source,
+                feature_row=_last.to_dict(),
+                feature_ts=_feat_ts,
+            )
+    except Exception as _exc:  # pragma: no cover - logging never breaks loop
+        logger.warning(f"[{label}] feature log skipped: {_exc}")
 
     if debug_data:
         with _print_lock:
@@ -150,9 +168,41 @@ def _process_host(host_state, iteration, scenario, *, live, zapi, model, classif
                         dry_run=dry_run)
     send_msg = result['message']
 
+    # Log prediction for the daily/window report (always, even for Normal).
+    try:
+        report_logger.log_prediction(
+            hostname=hostname, display_name=label,
+            iteration=iteration, source=source, phase_label=phase_label,
+            severity=latest['severity'],
+            raw_severity=latest.get('raw_severity', latest['severity']),
+            score=float(latest['anomaly_score']),
+            attack_type=latest.get('attack_type', 'unknown'),
+            attack_confidence=float(latest.get('attack_confidence', 0.0)),
+            is_anomaly=bool(latest.get('is_anomaly', False)),
+            emergency_bypass=bool(latest.get('emergency_bypass', False)),
+            send_msg=send_msg,
+            probabilities=latest.get('probabilities', {}),
+        )
+    except Exception as _exc:  # pragma: no cover
+        logger.warning(f"[{label}] prediction log skipped: {_exc}")
+
     email_msg = None
     if host_state.notifier is not None:
         er = host_state.notifier.record(latest, f"{label}/{source}")
+        # Log every email-notifier outcome for the timeline section.
+        try:
+            report_logger.log_email(
+                hostname=hostname, display_name=label,
+                severity=latest['severity'],
+                attack_type=latest.get('attack_type', 'unknown'),
+                score=float(latest['anomaly_score']),
+                notified=bool(er.get('notified', False)),
+                message=str(er.get('message', '')),
+                recipients=getattr(host_state.notifier, 'recipients', None),
+                source=f"{label}/{source}",
+            )
+        except Exception as _exc:  # pragma: no cover
+            logger.warning(f"[{label}] email log skipped: {_exc}")
         if er['notified']:
             email_msg = er['message']
             # Per-host "fresh start" after a classified-attack alert:
@@ -199,6 +249,24 @@ def _print_result(r):
               f"attack={r['attack_type']:<18s}{suffix} -> {r['send_msg']}")
         if r['email_msg']:
             print(f"   [email] {label}: {r['email_msg']}")
+
+
+def _generate_periodic_report(window_seconds: float) -> None:
+    """Generate a short report covering the last *window_seconds* and email it."""
+    try:
+        import generate_report
+        hours = max(window_seconds / 3600, 0.1)
+        with _print_lock:
+            print(f"\n{'─'*78}")
+            print(f"  [report] Generating periodic report (last {hours:.1f}h) + email …")
+            print(f"{'─'*78}")
+        generate_report.main(["--kind", "short", "--hours", f"{hours:.2f}", "--email"])
+        with _print_lock:
+            print(f"  [report] Done.\n")
+    except Exception as exc:
+        logger.warning(f"Periodic report generation failed: {exc}")
+        with _print_lock:
+            print(f"  [report] FAILED: {exc}\n")
 
 
 def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=False,
@@ -280,6 +348,15 @@ def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=Fals
             print(f"  [WARN] Zabbix API failed: {e} - falling back to simulation")
             live = False
 
+    # Periodic report generation (--live --send only)
+    _report_enabled = live and send and REPORT_INTERVAL_SEC > 0
+    _last_report_ts = time.time()  # start the clock from now
+    if _report_enabled:
+        print(f"  Reports:   every {REPORT_INTERVAL_SEC}s ({REPORT_INTERVAL_SEC/3600:.1f}h) → email")
+    else:
+        reason = "disabled" if REPORT_INTERVAL_SEC <= 0 else "only in --live --send mode"
+        print(f"  Reports:   OFF ({reason})")
+
     print(f"\n{'=' * 78}")
     print(f"  Starting loop - press Ctrl+C to stop")
     print(f"{'=' * 78}\n")
@@ -319,6 +396,11 @@ def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=Fals
                         with _print_lock:
                             print(f"  [{host}] ERROR in iter {iteration}: {e}")
 
+                # Periodic report generation + email
+                if _report_enabled and (time.time() - _last_report_ts) >= REPORT_INTERVAL_SEC:
+                    _generate_periodic_report(REPORT_INTERVAL_SEC)
+                    _last_report_ts = time.time()
+
                 elapsed = time.time() - t_start
                 wait = max(0, interval - elapsed)
                 if max_iter and iteration >= max_iter:
@@ -328,6 +410,11 @@ def run_loop(interval=60, max_iter=None, live=False, send=False, debug_data=Fals
     except KeyboardInterrupt:
         print(f"\n\nStopped after {iteration} iterations")
     finally:
+        # Generate a final report covering the session
+        if _report_enabled:
+            _elapsed_total = time.time() - _last_report_ts
+            if _elapsed_total > 60:  # only if at least 1 min of data since last report
+                _generate_periodic_report(max(REPORT_INTERVAL_SEC, _elapsed_total))
         if zapi:
             try:
                 zapi.logout()

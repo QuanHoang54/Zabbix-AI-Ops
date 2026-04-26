@@ -8,7 +8,7 @@ For every host listed in ``ZABBIX_HOSTNAMES`` (.env), this script:
   3. Creates the 3 severity triggers  (Warning / High / Disaster)
   4. Creates a per-host AI dashboard  ("AIOps — <hostname>")
 
-Idempotent — safe to re-run. Existing items / triggers / dashboards are skipped.
+Idempotent — safe to re-run. Existing items / triggers / dashboards are skThis script must be runipped.
 
 Usage:
     python setup_clients.py                     # dry-run preview
@@ -28,7 +28,7 @@ if PROJECT_ROOT not in sys.path:
 
 from src.middleware.config import (
     ZABBIX_SERVER_URL, ZABBIX_API_USER, ZABBIX_API_PASSWORD,
-    ZABBIX_HOSTNAMES,
+    ZABBIX_HOSTNAMES, dashboard_name,
 )
 
 # Re-use the rich dashboard/items/triggers implementation
@@ -135,7 +135,7 @@ def setup_one(setup: ZabbixSetup, prov_zapi: ZabbixAPIClient, hostname: str, *, 
         _szd.TRIGGER_DEFS = _orig
 
     # 4. Per-host dashboard
-    setup.create_dashboard(hostname, dashboard_name=f"AIOps — {hostname}")
+    setup.create_dashboard(hostname, dashboard_name=dashboard_name(hostname))
 
 
 def cleanup_one(setup: ZabbixSetup, hostname: str, *, dry_run: bool):
@@ -143,9 +143,9 @@ def cleanup_one(setup: ZabbixSetup, hostname: str, *, dry_run: bool):
     print(f"  Cleanup host: {hostname}")
     print(f"  {'─' * 60}")
     if dry_run:
-        print(f"    [DRY] Would delete dashboard 'AIOps — {hostname}', AI triggers, AI items.")
+        print(f"    [DRY] Would delete dashboard '{dashboard_name(hostname)}', AI triggers, AI items.")
         return
-    setup.cleanup(hostname, dashboard_name=f"AIOps — {hostname}")
+    setup.cleanup(hostname, dashboard_name=dashboard_name(hostname))
 
 
 # ══════════════════════════════════════════════════════════════════

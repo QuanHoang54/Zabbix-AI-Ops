@@ -1,0 +1,36 @@
+{
+  "predictions_total": 9,
+  "features_total": 9,
+  "emails_total": 8,
+  "emails_sent": 0,
+  "email_outcomes": {
+    "Below min severity (Normal)": 8
+  },
+  "per_host": [
+    {
+      "host": "ClientServer",
+      "predictions": 5,
+      "severities": {
+        "Normal": 5
+      },
+      "top_attacks": {},
+      "score_avg": 2.886275,
+      "score_max": 4.677593
+    },
+    {
+      "host": "WebServer",
+      "predictions": 4,
+      "severities": {
+        "Normal": 4
+      },
+      "top_attacks": {},
+      "score_avg": 3.674707,
+      "score_max": 4.731417
+    }
+  ],
+  "window": {
+    "start": "2026-04-25T19:09:31+00:00",
+    "end": "2026-04-26T19:09:31+00:00",
+    "kind": "short"
+  }
+}

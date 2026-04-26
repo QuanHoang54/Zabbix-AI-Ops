@@ -1,0 +1,4 @@
+hostname,display_name,severity,attack_type,score,notified,message,recipients,source,ts
+Ubuntu-quannh4,WebServer,Normal,normal,7.909342288970947,False,Below min severity (Normal),"['nguyennkse150947@fpt.edu.vn', 'hoangquan791999@gmail.com']",WebServer/zabbix_api,2026-04-26T20:02:10.802360+00:00
+Ubuntu-quannh4,WebServer,Normal,normal,7.612185478210449,False,Below min severity (Normal),"['nguyennkse150947@fpt.edu.vn', 'hoangquan791999@gmail.com']",WebServer/zabbix_api,2026-04-26T20:02:20.713561+00:00
+Ubuntu-quannh4,WebServer,Normal,normal,7.367035388946533,False,Below min severity (Normal),"['nguyennkse150947@fpt.edu.vn', 'hoangquan791999@gmail.com']",WebServer/zabbix_api,2026-04-26T20:02:30.711129+00:00

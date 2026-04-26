@@ -1,0 +1,17 @@
+hostname,display_name,iteration,source,phase_label,severity,raw_severity,score,attack_type,attack_confidence,is_anomaly,emergency_bypass,send_msg,probabilities,ts
+Ubuntu-quannh4,WebServer,1,zabbix_api,,Normal,Normal,7.909342288970947,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000130""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:02:10.801209+00:00
+Ubuntu-quannh4,WebServer,2,zabbix_api,,Normal,Normal,7.612185478210449,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000148""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:02:20.713271+00:00
+Ubuntu-quannh4,WebServer,3,zabbix_api,,Normal,Normal,7.367035388946533,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000090""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:02:30.710764+00:00
+Ubuntu-quannh4,WebServer,4,zabbix_api,,Normal,Normal,7.254223823547363,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000073""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:02:40.699002+00:00
+Ubuntu-quannh4,WebServer,5,zabbix_api,,Normal,Normal,7.266939640045166,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000156""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:02:50.707976+00:00
+Ubuntu-quannh4,WebServer,6,zabbix_api,,Normal,Normal,7.323429584503174,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000078""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:03:00.710583+00:00
+Ubuntu-quannh4,WebServer,1,zabbix_api,,Normal,Normal,6.062702178955078,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.003769""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:06:46.225818+00:00
+Ubuntu-quannh,ClientServer,1,zabbix_api,,Normal,Normal,3.8076794147491455,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000301""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:06:46.303994+00:00

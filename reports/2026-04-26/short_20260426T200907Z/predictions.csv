@@ -1,0 +1,13 @@
+hostname,display_name,iteration,source,phase_label,severity,raw_severity,score,attack_type,attack_confidence,is_anomaly,emergency_bypass,send_msg,probabilities,ts
+Ubuntu-quannh4,WebServer,1,zabbix_api,,Normal,Normal,6.062702178955078,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.003769""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:06:46.225818+00:00
+Ubuntu-quannh,ClientServer,1,zabbix_api,,Normal,Normal,3.8076794147491455,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000301""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:06:46.303994+00:00
+Ubuntu-quannh4,WebServer,2,zabbix_api,,Normal,Normal,6.071229934692383,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000147""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:07:46.224696+00:00
+Ubuntu-quannh,ClientServer,2,zabbix_api,,Normal,Normal,3.7885611057281494,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000164""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:07:46.247840+00:00
+Ubuntu-quannh4,WebServer,3,zabbix_api,,Normal,Normal,7.321352958679199,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000286""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:08:46.281479+00:00
+Ubuntu-quannh,ClientServer,3,zabbix_api,,Normal,Normal,3.802819013595581,normal,1.0,False,False,"Response from ""192.168.10.10:10051"": ""processed: 6; failed: 0; total: 6; seconds spent: 0.000120""
+sent: 6; skipped: 0; total: 6",{},2026-04-26T20:08:46.312464+00:00

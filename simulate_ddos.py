@@ -136,7 +136,7 @@ def burst_syn_load(target: str, ssh_user: str, ssh_pass: str, ctrl: str,
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--target', default='192.168.10.20',
+    p.add_argument('--target', default='172.16.10.10',
                    help='Target host (the monitored Zabbix host).')
     p.add_argument('--ssh-user', default='quanhn')
     p.add_argument('--ssh-pass', default='quan0709@')

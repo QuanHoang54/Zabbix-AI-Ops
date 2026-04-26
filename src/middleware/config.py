@@ -63,6 +63,32 @@ def display_name(hostname: str) -> str:
     return HOST_DISPLAY_NAMES.get(hostname, hostname)
 
 
+# ── Optional per-host dashboard names ────────────────────────────
+# .env format: DASHBOARD_NAMES=Ubuntu-quannh=ClientServer-Dashboard,...
+def _parse_dashboard_names() -> dict:
+    raw = os.getenv('DASHBOARD_NAMES', '').strip()
+    out = {}
+    if not raw:
+        return out
+    for pair in raw.split(','):
+        if '=' not in pair:
+            continue
+        k, v = pair.split('=', 1)
+        k, v = k.strip(), v.strip()
+        if k and v:
+            out[k] = v
+    return out
+
+DASHBOARD_NAMES = _parse_dashboard_names()
+
+
+def dashboard_name(hostname: str) -> str:
+    """Return the configured dashboard name for a host, or the default pattern."""
+    if hostname in DASHBOARD_NAMES:
+        return DASHBOARD_NAMES[hostname]
+    return f"AIOps — {display_name(hostname)}"
+
+
 # Max parallel host workers (live prediction loop)
 _hw = os.getenv('HOST_WORKERS', '').strip()
 HOST_WORKERS = int(_hw) if _hw else min(8, max(1, len(ZABBIX_HOSTNAMES)))
@@ -102,6 +128,10 @@ ALERT_MIN_SEVERITY = os.getenv('ALERT_MIN_SEVERITY', 'High')          # High | D
 ALERT_CONSECUTIVE_HITS = int(os.getenv('ALERT_CONSECUTIVE_HITS', '2'))
 ALERT_TIME_WINDOW_SEC = int(os.getenv('ALERT_TIME_WINDOW_SEC', '300'))   # 5 minutes
 ALERT_EMAIL_COOLDOWN_SEC = int(os.getenv('ALERT_EMAIL_COOLDOWN_SEC', '600'))  # 10 min cooldown
+
+# Periodic report generation interval (seconds). Set 0 to disable.
+# When running --live --send, a short report is generated + emailed every N seconds.
+REPORT_INTERVAL_SEC = int(os.getenv('REPORT_INTERVAL_SEC', '3600'))  # default 1 hour
 
 
 # ══════════════════════════════════════════════════════════════════
